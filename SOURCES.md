@@ -28,3 +28,7 @@
 ## 既有规则增量
 
 Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](https://github.com/luleill/lolomi-calc/commit/b4a4080105484295c455fbe70356082d3108ca9d)：适配法尔伽逐帧轮转、迪奥娜规则与数据、评分及五类预设；三份祭礼弓预设的突破阶段按本引擎等级约束规范化，原许可继续保留。Miao [`af93a8fe6d1aa1c1b74efa7ee94c6832068d8178`](https://github.com/yoimiya-kokomi/miao-plugin/commit/af93a8fe6d1aa1c1b74efa7ee94c6832068d8178) 的可莉六命展示门控、妮露默认伤害与属性选择已适配至实际消费的 TypeScript 规则；素材与其他数据的逐文件采用点见主仓内置资源来源索引，未覆盖历史 fork 的专有差异。
+
+### Lolomi 队伍档位与输出计算
+
+沿用既有许可与来源说明，从 [luleill/lolomi-calc](https://github.com/luleill/lolomi-calc/commit/50eb9363684c8c22e391da23c6aaf4480a9d495a) 的 `b4a40801` 基线同步至 `50eb9363684c8c22e391da23c6aaf4480a9d495a`。适配胡桃、玛薇卡两套队伍的站场输出计算。开启标配队伍展示后，按角色当前命座补齐其余两档，避免重复显示同一档位。
