@@ -86,3 +86,20 @@ test('Ororon moon-reaction rotations remain available through Miao fallback', as
   expect(rotations.every(row=>typeof row.average==='number'&&Number.isFinite(row.average)&&row.average>0)).toBe(true);
  }finally{spy.mockRestore()}
 });
+
+test("Lolomi 9c7f937 splits artifact crit by element and shares honors by team size", async () => {
+  const { default: sets } = await import("./lolomi/data/artifact/calc.ts");
+  const data = sets.肇史之遗[4].data;
+  for (const element of ["冰", "雷"]) {
+    const base = data.cpct({ element });
+    expect(base).toBe(element === "冰" ? 20 : 0);
+    for (const bonus of [data.stellarConductCpct, data.stellarVortexCpct, data.starSwirlAnemoCpct, data.starSwirlCryoCpct]) {
+      expect(base + bonus({ element })).toBe(40);
+    }
+  }
+  const { details } = await import("./lolomi/rules/安娜丝塔夏/calc_llm.ts");
+  const share = details.find((row: { title: string }) => row.title.includes("荣勋为队友提供爆伤"))!;
+  for (const [cons, teamSize, avg] of [[0, 4, "16%"], [1, 4, "24%"], [4, 3, "39%"], [0, 1, "24%"]] as const) {
+    expect(share.dmg({ cons, params: { teamSize } }).avg).toBe(avg);
+  }
+});

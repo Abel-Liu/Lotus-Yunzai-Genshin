@@ -32,3 +32,5 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 ### Lolomi 队伍档位与输出计算
 
 沿用既有许可与来源说明，从 [luleill/lolomi-calc](https://github.com/luleill/lolomi-calc/commit/50eb9363684c8c22e391da23c6aaf4480a9d495a) 的 `b4a40801` 基线同步至 `50eb9363684c8c22e391da23c6aaf4480a9d495a`。适配胡桃、玛薇卡两套队伍的站场输出计算。开启标配队伍展示后，按角色当前命座补齐其余两档，避免重复显示同一档位。
+
+同步自 luleill/lolomi-calc 提交 [9c7f937](https://github.com/luleill/lolomi-calc/commit/9c7f937fe0fd7f8f6a14b1959ddcff2c94ebee59) 的安娜丝塔夏队伍伤害、出招顺序与荣勋均分及肇史之遗四件套按元素区别暴击率实现，并保留既有许可。
