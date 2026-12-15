@@ -41,7 +41,7 @@ test("首次安装只向固定原源匿名请求，离线及无效回包没有�
   for (const response of invalid) {
     expect(await prepareGenshinWishCalendar(checkout, { ...selected, download: async (url, init) => {
       requests++;
-      expect(url).toBe("https://raw.githubusercontent.com/MOPELotus/miao-plugin/f75a60114b29646363d80e283358c2ea26ee171d/resources/meta-gs/info/pool.js");
+      expect(url).toBe("https://raw.githubusercontent.com/yoimiya-kokomi/miao-plugin/d0048a0ac0459fc2739279fb020cd977f3afbdbe/resources/meta-gs/info/pool.js");
       expect(init).toMatchObject({ redirect: "error", credentials: "omit" });
       expect(init.signal).toBeInstanceOf(AbortSignal);
       return response();
