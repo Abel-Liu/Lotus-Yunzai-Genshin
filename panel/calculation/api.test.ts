@@ -20,3 +20,12 @@ test('reaction argument forms and independent base inputs normalize consistently
  const ordinary=run.dynamic(100,'e').avg;
  expect(run.dynamic(100,'e',false,false,100).avg).toBeCloseTo(ordinary*2,10);
 });
+test('generic stellar modifiers apply once across compatible skill signatures',()=>{
+ const scope=base(),boost={...scope.attr.stellar as Record<string,number>,cpct:20,cdmg:40};
+ const ordinary=createDamageCalculator(scope),enhanced=ordinary.withAttr({stellar:boost});
+ const reference=ordinary.basic(100,'e','stellarConduct');
+ const hit=enhanced.basic(100,'e','stellarConduct');
+ expect(hit).toEqual(enhanced.basic(100,'stellar','stellarConduct'));
+ expect(hit.dmg).toBeCloseTo(reference.dmg!*1.2,8);
+ expect(enhanced.basic(100,'e')).toEqual(ordinary.basic(100,'e'));
+});

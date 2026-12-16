@@ -111,7 +111,7 @@ export function nativeWeaponEffects(name: string, weapon: Json, affix: number): 
     }
     if (!index || row.isStatic) {
       for (const [attr, values] of Object.entries(object(row.refine) ?? {})) {
-        const value = Array.isArray(values) ? values[affix - 1] : undefined;
+        const value = Array.isArray(values) ? values[affix - 1] : typeof values === "number" ? values : undefined;
         const count = typeof row.buffCount === "number" ? row.buffCount : 1;
         if (typeof value === "number") data[attr] = row.isStatic ? value * count
           : ({ refine }: { readonly refine: number }) => (Array.isArray(values) ? values[refine] : value) * count;

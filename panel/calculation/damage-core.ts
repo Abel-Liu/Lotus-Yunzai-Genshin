@@ -99,8 +99,10 @@ export function calculateDamage(fnArgs = {}, data = {}): {avg: number; dmg?: num
     let plusNum = 0
 
     pctNum = pctNum / 100
-    if (talent) {
-      lodash.forEach(talent.split(','), (t) => {
+    const skills = talent ? talent.split(',') : [];
+    if (/^(stellar|starSwirl)/.test(ele) && !skills.includes('stellar')) skills.push('stellar');
+    if (skills.length) {
+      lodash.forEach(skills, (t) => {
         if (attr[t]) {
           let ds = attr[t]
 
@@ -118,8 +120,8 @@ export function calculateDamage(fnArgs = {}, data = {}): {avg: number; dmg?: num
     }
 
     // 月曜/星烁反应乘区
-    if (attr[ele + 'Attr']) {
-      let rds = attr[ele + 'Attr']
+    if (attr[(reaction.modifierKey || ele) + 'Attr']) {
+      let rds = attr[(reaction.modifierKey || ele) + 'Attr']
       pctNum += (rds.pct || 0) / 100
       multiNum += (rds.multi || 0) / 100
       plusNum += rds.plus || 0
@@ -266,7 +268,8 @@ export function calculateDamage(fnArgs = {}, data = {}): {avg: number; dmg?: num
           eleNum = 1
         }
         // 月曜/星烁反应增伤并入乘区
-        const rDmgNum = attr[ele + 'Attr'] ? (attr[ele + 'Attr'].dmg || 0) / 100 : 0
+        const rDmgNum = (attr[(reaction.modifierKey || ele) + 'Attr']?.dmg || 0) / 100
+          + (/^(stellar|starSwirl)/.test(ele) ? (attr.stellar?.dmg || 0) / 100 : 0)
         ret = {
           avg: ((lunarBase * (1 + fypct + rDmgNum) + fybase) * eleBase * eleNum + (lunarBase * fyinc) + fyplus) * (1 + elevatedNum) * kNum * (1 + cpctNum * cdmgNum),
           dmg: ((lunarBase * (1 + fypct + rDmgNum) + fybase) * eleBase * eleNum + (lunarBase * fyinc) + fyplus) * (1 + elevatedNum) * kNum * (1 + cdmgNum)

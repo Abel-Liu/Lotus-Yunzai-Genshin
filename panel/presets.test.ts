@@ -6,7 +6,7 @@ import type { PanelTheme } from "./theme.ts";
 const theme: PanelTheme = { characters: {}, artifacts: new Map(), artifactSets: new Map(), async picture() { return; } };
 
 test("旧四种缩写定位各自公开预设和原角色别名", async () => {
-  for (const [code, size] of [["jx", 125], ["hb", 125], ["fz", 45], ["by", 125]] as const) {
+  for (const [code, size] of [["jx", 127], ["hb", 127], ["fz", 46], ["by", 127]] as const) {
     const snapshot = await readPanelPreset(code, theme);
     expect(Object.keys(snapshot.avatars)).toHaveLength(size);
   }

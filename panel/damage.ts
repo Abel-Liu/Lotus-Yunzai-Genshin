@@ -1,3 +1,5 @@
+import {resolveArtifactEffects,resolveWeaponEffects,normalizeModifierFields,reactionModifierAliases} from './calculation/equipment.ts';
+import {calculationSceneKey} from './calculation/scenes.ts';
 import { createTranslator as createTextTranslator } from "../../../packages/i18n/index.ts";
 import messageCatalog from "../i18n/zh-CN.json";
 const $t = createTextTranslator("genshin", messageCatalog.messages);
@@ -92,6 +94,7 @@ export interface DamageComparison {
   readonly cells: readonly (readonly { readonly average?: number | string; readonly crit?: number | string }[])[];
 }
 export interface DamageSummary {
+  readonly engine?: "unified" | "lolomi" | "miao";
   readonly rows: readonly DamageRow[];
   readonly trialTitleMode?: TrialTitleMode;
   readonly enemyLevel: number;
@@ -100,7 +103,7 @@ export interface DamageSummary {
   readonly constellation?: readonly DamageRow[];
 }
 export type DamageEstimate =
-  | (DamageSummary & { readonly selected: number; readonly comparison?: DamageComparison; readonly engine?: "lolomi" | "miao" })
+  | (DamageSummary & { readonly selected: number; readonly comparison?: DamageComparison })
   | { readonly message: string };
 
 class Unavailable extends Error {}
@@ -175,7 +178,7 @@ function talents(avatar: PanelAvatar, record: Json, archiveMeta: Json | undefine
   return { ...result, talentLevel };
 }
 
-function equipment(avatar: PanelAvatar, isolated = false) {
+function equipment(avatar: PanelAvatar, isolated = false, unified = false) {
   const count = Object.create(null) as Record<string, number>;
   const stats: { readonly key: string; readonly value: number }[] = [];
   for (const item of Object.values(avatar.artis)) {
@@ -191,7 +194,9 @@ function equipment(avatar: PanelAvatar, isolated = false) {
   const buffs: Buff[] = [];
   for (const [name, size] of Object.entries(pieces)) {
     for (const number of size === 4 ? [2, 4] : [2]) {
-      const buffsForSet = isolated ? nativeArtifactEffects(name, number) as readonly Buff[] : list(sets[name]?.[number]);
+      const fallback=list(sets[name]?.[number]);
+      const buffsForSet = unified ? resolveArtifactEffects(name,number,fallback)
+        : isolated ? nativeArtifactEffects(name, number) as readonly Buff[] : fallback;
       for (const row of buffsForSet) {
         buffs.push({ ...row, title: row.isStatic ? row.title : `${name}${number}：${row.title}` });
       }
@@ -320,7 +325,7 @@ const resultValue = (value: unknown): number | string | undefined => {
   return typeof value === "string" && /^\d+(?:\.\d+)?%$/u.test(value) ? value : undefined;
 };
 
-async function panelInputs(avatar: PanelAvatar, theme: PanelTheme, engine?: DamageSettings["engineMode"]) {
+async function panelInputs(avatar: PanelAvatar, theme: PanelTheme, engine?: DamageSettings["engineMode"], unified = engine === "auto") {
   if (!Object.hasOwn(elementNames, avatar.elem)) throw new Unavailable($t("panel.damage.text_05dab5d573"));
   const cons = avatar.cons;
   const equippedWeapon = avatar.weapon;
@@ -330,40 +335,48 @@ async function panelInputs(avatar: PanelAvatar, theme: PanelTheme, engine?: Dama
   const name = travelerIds.has(avatar.id) ? $t("panel.damage.text_2693821b85", { "elem": avatar.elem }) : avatar.name;
   const selectEngine = engine !== undefined;
   const [catalog, selected] = await Promise.all([
-    selectEngine ? readNativeTables(name, avatar) : undefined,
+    selectEngine || unified ? readNativeTables(name, avatar) : undefined,
     selectEngine && damageSettings.lolomicalc ? readNativeRule(name) : undefined,
   ]);
-  const native = !!catalog && engine !== "miao";
+  const native = selectEngine && !!catalog && engine !== "miao";
   if (engine === "lolomi" && !native) {
     throw new Unavailable($t("panel.damage.text_29d3c6ee8c"));
   }
   const inherited = Object.hasOwn(formulas, name) ? formulas[name]!() : undefined;
-  const rule = (selected as Rule | undefined) ?? inherited;
+  let rule = (selected as Rule | undefined) ?? inherited;
   if (!rule) throw new Unavailable($t("panel.damage.text_fda9dda0c5"));
 
   const tables = selectEngine ? await panelTables(theme, avatar, name, catalog) : await sourceData(theme, avatar, name);
   const gear = equipment(avatar);
-  const nativeGear = native ? equipment(avatar, true) : gear;
+  const nativeGear = unified ? equipment(avatar,native,true) : native ? equipment(avatar, true) : gear;
   const setMissing = (set: string, size: number) =>
-    native ? !nativeArtifactEffects(set, size).length : !Object.hasOwn(sets, set) || !sets[set]?.[size];
+    unified ? !resolveArtifactEffects(set,size,list(sets[set]?.[size])).length : native ? !nativeArtifactEffects(set, size).length : !Object.hasOwn(sets, set) || !sets[set]?.[size];
   if (avatar._source === "change" && Object.entries(gear.pieces).some(([set, count]) =>
     setMissing(set, 2) || (count === 4 && setMissing(set, 4)))) {
     throw new Unavailable($t("panel.damage.text_8ea76e2648"));
   }
   const weapon = { ...equippedWeapon, type: tables.weaponType, typeName: weaponClass[tables.weaponType] };
   const originalWeapon = weaponBuffs(weapon.name, equippedWeapon.affix);
-  const selectedWeapon = catalog?.weapon ? nativeWeaponEffects(weapon.name, catalog.weapon, equippedWeapon.affix) as Buff[] : undefined;
+  const selectedWeapon = unified ? resolveWeaponEffects(weapon.name,catalog?.weapon??tables.weapon,equippedWeapon.affix,originalWeapon)
+    : catalog?.weapon ? nativeWeaponEffects(weapon.name, catalog.weapon, equippedWeapon.affix) as Buff[] : undefined;
   const staticWeapon = selectedWeapon?.length ? selectedWeapon : originalWeapon;
-  const dynamicWeapon = native ? selectedWeapon ?? [] : staticWeapon;
-  const allBuffs = [...(rule.buffs ?? []), ...dynamicWeapon, ...nativeGear.buffs];
+  const dynamicWeapon = unified ? selectedWeapon ?? originalWeapon : native ? selectedWeapon ?? [] : staticWeapon;
+  if(unified&&gear.pieces['饰金之梦']===4){
+    const definition=rule;
+    rule={...definition,defParams:context=>({mArtisDiffCount:native?3:2,
+      ...(typeof definition.defParams==='function'?definition.defParams(context):definition.defParams)})};
+  }
+  const modifierAliases=unified&&!selected?reactionModifierAliases:undefined;
+  const roleBuffs=modifierAliases?(rule.buffs??[]).map(buff=>typeof buff==='string'?buff:normalizeModifierFields(buff)):rule.buffs??[];
+  const allBuffs = [...roleBuffs, ...dynamicWeapon, ...nativeGear.buffs];
   const staticSets = Object.entries(gear.pieces).flatMap(([set, count]) => (count === 4 ? [2, 4] : [2]).flatMap(size => {
     const effects = selectEngine ? nativeArtifactEffects(set, size) as readonly Buff[] : [];
-    return effects.length ? effects : Object.hasOwn(sets, set) ? list(sets[set]?.[size]) : [];
+    return unified ? resolveArtifactEffects(set,size,list(sets[set]?.[size])) : effects.length ? effects : Object.hasOwn(sets, set) ? list(sets[set]?.[size]) : [];
   }));
   // Production's Lolomi reads the Miao panel's static numbers, then adds its own dynamic rules.
   const starting = readInitial(avatar, tables.detail, tables.weapon,
     [...inherited?.buffs ?? [], ...staticWeapon, ...staticSets].filter((item): item is Buff => typeof item !== "string"), gear);
-  return { cons, rule, tables, gear, weapon, allBuffs, starting, native, catalog, usesNativeRule: !!selected };
+  return { cons, rule, tables, gear, weapon, allBuffs, starting, native, catalog, usesNativeRule: !!selected, modifierAliases };
 }
 
 export async function readOriginalPanelNumbers(avatar: PanelAvatar, theme: PanelTheme, { sourceOnly = false } = {}) {
@@ -491,7 +504,7 @@ export async function estimateTrialDamage(original: PanelAvatar, avatar: PanelAv
   const current = await estimatePanelDamage(avatar, theme, row, enemyLevel, options);
   if (!("rows" in current)) return current;
   const baseline = await estimateWithEngine(original, theme, undefined, enemyLevel,
-    { ...options, displayedTalent: undefined, includeComparison: false }, options.useMiao ? undefined : current.engine);
+    { ...options, displayedTalent: undefined, includeComparison: false }, options.useMiao ? undefined : current.engine === "unified" ? "auto" : current.engine);
   if (!("rows" in baseline) || baseline.engine !== current.engine || baseline.enemyName !== current.enemyName) return current;
   const byTitle = Map.groupBy(baseline.rows, value => value.title);
   const currentByTitle = Map.groupBy(current.rows, value => value.title);
@@ -508,6 +521,40 @@ export async function estimateTrialDamage(original: PanelAvatar, avatar: PanelAv
   return { ...current, rows };
 }
 
+function prepareCalculationContext(avatar: PanelAvatar, theme: PanelTheme, inputs: Awaited<ReturnType<typeof panelInputs>>,
+  displayedTalent: DisplayedTalentLevels | undefined, enemyLevel: number) {
+  const {cons,rule,tables,gear,weapon,allBuffs,starting,native,catalog,usesNativeRule,modifierAliases}=inputs;
+  const talentData = native && catalog ? catalog.detail : tables.detail;
+  const archiveMeta = object(theme.characters[avatar.id]);
+  const talent = talents(avatar, talentData, archiveMeta, displayedTalent, !!native);
+  const character = { ...tables.detail, elem: avatar.elem, weaponTypeName: weaponClass[tables.weaponType] };
+  const attributes = native ? nativeAttr as unknown as typeof DmgAttr : DmgAttr;
+  const getDamage = native ? nativeCalc.getDmgFn : usesNativeRule ? miaoWithNativeRule : DmgCalc.getDmgFn;
+  const originalAttr = attributes.getAttr({ originalAttr: undefined, attr: starting, weapon, char: character, game: "gs" });
+  const base = { characterName: avatar.name, level: avatar.level, cons, talent, trees: {}, weapon };
+  const defaults = typeof rule.defParams === "function" ? rule.defParams(base) : rule.defParams;
+  const defaultIdx = typeof rule.defDmgIdx === "function" ? rule.defDmgIdx(base) : rule.defDmgIdx;
+  const defaultKey = typeof rule.defDmgKey === "function" ? rule.defDmgKey(base) : rule.defDmgKey;
+  function calc(params: Json = {}, skill = "", incAttr = "", reduceAttr = "", meta = base) {
+    const buffs = normalBuffs(allBuffs);
+    const result = attributes.calcAttr({ originalAttr, buffs, artis: gear.pieces, meta, params, talent: skill, incAttr, reduceAttr, game: "gs" });
+    const ds = { ...attributes.getDs(result.attr, meta, params), ...{ talent: meta.talent, artis: gear.pieces } };
+    return { ...result, ds };
+  }
+  function calculate(formula: Formula, params: Json, inc = "", reduce = "", meta = base, level = enemyLevel) {
+    const { ds, attr, msg } = calc(params, formula.talent, inc, reduce, meta);
+    if (!formula.dmg || (formula.check && !formula.check(ds))) return;
+    const hit = getDamage({ ds, attr, level: avatar.level, enemyLv: level, showDetail: false, game: "gs", params, reactionModifiers:modifierAliases });
+    const result = object(formula.dmg(ds, hit as ReturnType<typeof DmgCalc.getDmgFn>));
+    const note = result?.type === "text" && object(result.avg);
+    const narrated = typeof result?.avg === "string" ? text(result.avg)
+      : note ? Object.entries(note).flatMap(([name, count]) => typeof count === "number" ? [`${name}×${count}`] : []).join("、") || $t("panel.damage.text_907a406be1")
+      : undefined;
+    return { ds, msg, average: resultValue(result?.avg) ?? (result?.type === "text" ? narrated : undefined), crit: resultValue(result?.dmg), unit: result?.unit === "%" ? "%" as const : undefined };
+  }
+  return {calc,calculate,base,defaults,defaultIdx,defaultKey,rule,talent,talentData,archiveMeta,starting,environment:{talent,starting,allBuffs,native,modifierAliases}};
+}
+
 async function estimateWithEngine(avatar: PanelAvatar, theme: PanelTheme, row: number | undefined, enemyLevel: number,
   options: EstimateOptions, engine: DamageSettings["engineMode"] | undefined): Promise<DamageEstimate> {
   const { includeComparison = true, ranking = false, displayedTalent } = options;
@@ -515,65 +562,56 @@ async function estimateWithEngine(avatar: PanelAvatar, theme: PanelTheme, row: n
   const retry = async () => {
     if (!tryMiao) return;
     const result = await estimateWithEngine(avatar, theme, row, enemyLevel, options, "miao").catch(() => undefined);
-    if (result && "rows" in result) return result;
+    if (result && "rows" in result) return engine === "auto" ? {...result,engine:"unified" as const} : result;
   };
   try {
-    const { cons, rule, tables, gear, weapon, allBuffs, starting, native, catalog, usesNativeRule } =
-      await panelInputs(avatar, theme, engine);
+    const inputs=await panelInputs(avatar, theme, engine);
+    const { cons, rule, tables, gear, weapon, allBuffs, starting, native, catalog, usesNativeRule } = inputs;
     tryMiao &&= native;
-    const talentData = native && catalog ? catalog.detail : tables.detail;
-    const archiveMeta = object(theme.characters[avatar.id]);
-    const talent = talents(avatar, talentData, archiveMeta, displayedTalent, !!native);
-    const character = { ...tables.detail, elem: avatar.elem, weaponTypeName: weaponClass[tables.weaponType] };
-    const attributes = native ? nativeAttr as unknown as typeof DmgAttr : DmgAttr;
-    const getDamage = native ? nativeCalc.getDmgFn : usesNativeRule ? miaoWithNativeRule : DmgCalc.getDmgFn;
-    const originalAttr = attributes.getAttr({ originalAttr: undefined, attr: starting, weapon, char: character, game: "gs" });
-    const base = { characterName: avatar.name, level: avatar.level, cons, talent, trees: {}, weapon };
-    const defaults = typeof rule.defParams === "function" ? rule.defParams(base) : rule.defParams;
-    const defaultIdx = typeof rule.defDmgIdx === "function" ? rule.defDmgIdx(base) : rule.defDmgIdx;
-    const defaultKey = typeof rule.defDmgKey === "function" ? rule.defDmgKey(base) : rule.defDmgKey;
+    const primary=prepareCalculationContext(avatar,theme,inputs,displayedTalent,enemyLevel);
+    const {calc,base,defaults,defaultIdx,defaultKey,talent,talentData,archiveMeta}=primary;
+    const contexts=[primary];
+    if(engine==='auto'&&usesNativeRule&&!ranking){
+      try{const inputs=await panelInputs(avatar,theme,undefined,true);
+        contexts.push(prepareCalculationContext(avatar,theme,inputs,displayedTalent,enemyLevel));
+      }catch(error){if(!(error instanceof Unavailable))throw error;}
+    }
+    const owners=new WeakMap<Formula,typeof primary>();
+    const calculate=(formula:Formula,params:Json,inc='',reduce='',meta=base,level=enemyLevel)=>{
+      const context=owners.get(formula)??primary;
+      return context.calculate(formula,params,inc,reduce,meta===base?context.base:meta,level);
+    };
     const titles: DamageRow[] = [];
     const scenarios: ({ formula: Formula; params: Json } | undefined)[] = [];
     let preferred = -1;
-    function calc(params: Json = {}, skill = "", incAttr = "", reduceAttr = "", meta = base) {
-      const buffs = normalBuffs(allBuffs);
-      const result = attributes.calcAttr({ originalAttr, buffs, artis: gear.pieces, meta, params, talent: skill, incAttr, reduceAttr, game: "gs" });
-      const ds = { ...attributes.getDs(result.attr, meta, params), ...{ talent: meta.talent, artis: gear.pieces } };
-      return { ...result, ds };
-    }
-    function calculate(formula: Formula, params: Json, inc = "", reduce = "", meta = base, level = enemyLevel) {
-      const { ds, attr, msg } = calc(params, formula.talent, inc, reduce, meta);
-      if (!formula.dmg || (formula.check && !formula.check(ds))) return;
-      const hit = getDamage({ ds, attr, level: avatar.level, enemyLv: level, showDetail: false, game: "gs", params });
-      const result = object(formula.dmg(ds, hit as ReturnType<typeof DmgCalc.getDmgFn>));
-      const note = result?.type === "text" && object(result.avg);
-      const narrated = typeof result?.avg === "string" ? text(result.avg)
-        : note ? Object.entries(note).flatMap(([name, count]) => typeof count === "number" ? [`${name}×${count}`] : []).join("、") || $t("panel.damage.text_907a406be1")
-        : undefined;
-      return { ds, msg, average: resultValue(result?.avg) ?? (result?.type === "text" ? narrated : undefined), crit: resultValue(result?.dmg), unit: result?.unit === "%" ? "%" as const : undefined };
-    }
-
-    for (const [index, raw] of rule.details.entries()) {
-      if (ranking && (defaultKey ? typeof raw === "function" || raw.dmgKey !== defaultKey
-        : index !== (typeof defaultIdx === "number" && defaultIdx >= 0 ? defaultIdx : 0))) continue;
-      let label = typeof raw !== "function" && typeof raw.title === "string" ? raw.title : $t("panel.damage.text_e267fc53d4", { "value1": index + 1 });
-      try {
-        if (typeof raw !== "function" && (raw.isStatic || (raw.cons && cons < raw.cons))) continue;
-        const formula = typeof raw === "function" ? raw({ ...calc().ds, profile: { ...avatar, attr: starting } }) : raw;
-        if (formula.isStatic || (formula.cons && cons < formula.cons) || !formula.dmg) continue;
-        const params = { ...defaults, ...(typeof formula.params === "function" ? formula.params(base) : formula.params) };
-        const outcome = calculate(formula, params);
-        if (!outcome) continue;
-        const { ds, msg, average, crit, unit } = outcome;
-        label = text(typeof formula.title === "string" ? formula.title : formula.title(ds)) || label;
-        if (defaultKey && (!native || ranking) ? formula.dmgKey === defaultKey && preferred < 0 : index === defaultIdx) preferred = titles.length;
-        scenarios.push({ formula, params });
-        titles.push(average !== undefined || crit !== undefined
-          ? { title: label, average, crit, ...(unit && { unit }), buffs: msg.map(text).filter(Boolean) }
-          : { title: label, unavailable: true, buffs: [] });
-      } catch {
-        scenarios.push(undefined);
-        titles.push({ title: label, unavailable: true, buffs: [] });
+    const seenScenes=new Set<string>();
+    for(const context of contexts){
+      for (const [index, raw] of context.rule.details.entries()) {
+        if (ranking && (defaultKey ? typeof raw === "function" || raw.dmgKey !== defaultKey
+          : index !== (typeof defaultIdx === "number" && defaultIdx >= 0 ? defaultIdx : 0))) continue;
+        let label = typeof raw !== "function" && typeof raw.title === "string" ? raw.title : $t("panel.damage.text_e267fc53d4", { "value1": index + 1 });
+        try {
+          if (typeof raw !== "function" && (raw.isStatic || (raw.cons && cons < raw.cons))) continue;
+          const formula = typeof raw === "function" ? raw({ ...context.calc().ds, profile: { ...avatar, attr: context.starting } }) : raw;
+          if (formula.isStatic || (formula.cons && cons < formula.cons) || !formula.dmg) continue;
+          const params = { ...context.defaults, ...(typeof formula.params === "function" ? formula.params(context.base) : formula.params) };
+          const identity=calculationSceneKey(formula,params,context.environment);
+          if(context!==primary&&identity&&seenScenes.has(identity))continue;
+          owners.set(formula,context);
+          const outcome = calculate(formula, params);
+          if (!outcome) continue;
+          const { ds, msg, average, crit, unit } = outcome;
+          label = text(typeof formula.title === "string" ? formula.title : formula.title(ds)) || label;
+          if(context===primary&&(defaultKey && (!native || ranking) ? formula.dmgKey === defaultKey && preferred < 0 : index === defaultIdx)) preferred = titles.length;
+          if(identity)seenScenes.add(identity);
+          scenarios.push({ formula, params });
+          titles.push(average !== undefined || crit !== undefined
+            ? { title: label, average, crit, ...(unit && { unit }), buffs: msg.map(text).filter(Boolean) }
+            : { title: label, unavailable: true, buffs: [] });
+        } catch {
+          scenarios.push(undefined);
+          titles.push({ title: label, unavailable: true, buffs: [] });
+        }
       }
     }
     if (row !== undefined && (row < 1 || row > titles.length)) {
@@ -652,7 +690,7 @@ async function estimateWithEngine(avatar: PanelAvatar, theme: PanelTheme, row: n
     const ruleAuthors = text(rule.createdBy || (usesNativeRule ? $t("panel.damage.text_07dcbca64a") : "")).split("&").map(name => name.trim())
       .filter(name => name && name !== "喵喵");
     return { rows: titles, selected, enemyLevel, enemyName: text(rule.enemyName) || $t("panel.damage.text_ea05b7f949"), ruleAuthors, comparison, constellation,
-      engine: native ? "lolomi" : "miao" };
+      engine: engine === "auto" ? "unified" : native ? "lolomi" : "miao" };
   } catch (error) {
     const fallback = await retry();
     if (fallback) return fallback;

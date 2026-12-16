@@ -3888,7 +3888,7 @@ export const characterDamageRules: Readonly<Record<string, () => CharacterRule>>
       }
     ]
 
-    const defParams = { "奇谋": true, Hexenzirkel: true }
+    const defParams = ({cons}: {cons:number}) => ({ "奇谋": true, Hexenzirkel: true, "争胜": cons >= 1 ? 300 : 100 })
     const mainAttr = 'atk,cpct,cdmg'
     const defDmgIdx = 6
 
@@ -3915,6 +3915,7 @@ export const characterDamageRules: Readonly<Record<string, () => CharacterRule>>
         }
       }, {
         check: ({ params }) => params["奇谋"] === true,
+        cons: 6,
         title: "洛恩6命：施放特殊元素战技或在奇谋状态下释放元素爆发暴击伤害都将提升[eCdmg]%",
         data: {
           eCdmg: 175,

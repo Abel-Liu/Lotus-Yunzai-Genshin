@@ -26,6 +26,7 @@ export interface DamageFunctionInputs {
   showDetail?: boolean;
   game: "gs" | "sr";
   params?: Params;
+  reactionModifiers?:Readonly<Record<string,string>>;
 }
 type SkillModifier = Record<"pct" | "dmg" | "enemydmg" | "cpct" | "cdmg" | "def" | "ignore" | "multi" | "plus", number>;
 

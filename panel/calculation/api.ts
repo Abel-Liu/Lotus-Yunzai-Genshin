@@ -24,7 +24,7 @@ export function createDamageCalculator(data:CalculationScope):Calculator {
   const aliases=data.reactionAliases ?? erTitle as Readonly<Record<string,string>>;
   const element=ele?(aliases[ele]||ele):false;
   return calculateDamage({pctNum:data.game==='sr'?pctNum*100:pctNum,talent,ele:element,
-   basicNum:mode==='basic'||data.includeFlatBase!==false?basicNum:0,mode,dynamicData,params,reaction:data.reaction},data);
+   basicNum:mode==='basic'||data.includeFlatBase!==false?basicNum:0,mode,dynamicData,params,reaction:{...data.reaction,modifierKey:element?data.reactionModifiers?.[element]:undefined}},data);
  })as Calculator;
  run.withAttr=(overrides={})=>{
   const attr=collection.merge(collection.cloneDeep(data.attr),collection.cloneDeep(overrides))as CalculationScope['attr'];
