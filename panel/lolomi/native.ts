@@ -58,7 +58,7 @@ export function miaoWithNativeRule(data: MiaoDamageArgs) {
       const params = { ...data.params, ...overrides };
       return miaoWithNativeRule({ ...data, params, ds: { ...data.ds, params } });
     },
-    reaction(element: Parameters<typeof reaction>[0] = false, params: Parameters<typeof reaction>[1] = false,
+    reaction(element: Parameters<typeof reaction>[0] = false, params: Exclude<Parameters<typeof reaction>[1], string> = false,
       talent: Parameters<typeof reaction>[2] = "fy") {
       const current = params || data.params || false;
       const result = reaction(element, current, talent);

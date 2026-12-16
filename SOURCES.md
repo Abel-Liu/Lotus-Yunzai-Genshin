@@ -42,3 +42,6 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 
 
 本次提交仅基于仓库现有内容完成原神模块计算核心归并（calculation/damage-core.ts、calculation/attribute-value.ts、attributes.ts）及掠食者词条恢复（保留银昼新效果）。现有 Miao（MIT）与 Lolomi（Mulan/MIT）来源及许可均原样保留，未新增上游 SHA。
+
+
+本步仅在既有代码基础上完成接口统一与内部重构，不新增上游来源及上游 SHA，继续保留原 Miao（MIT）与 Lolomi（Mulan/MIT）来源，不涉及生产环境变更。

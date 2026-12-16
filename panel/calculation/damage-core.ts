@@ -175,8 +175,8 @@ export function calculateDamage(fnArgs = {}, data = {}): {avg: number; dmg?: num
     // 反应区
     let eleNum = 1
     let eleBase = 1
-    const reactionFactor = typeof reaction.factor === "function" ? reaction.factor(ele) : reaction.factor
-    const masteryFactor = typeof reaction.mastery === "function" ? reaction.mastery : (element) => DmgMastery.getMultiple(element, calc(attr.mastery))
+    const reactionFactor = typeof reaction.factor === "function" ? reaction.factor(ele, talent, params, attr.element) : reaction.factor
+    const masteryFactor = typeof reaction.mastery === "function" ? (element) => reaction.mastery(element, calc(attr.mastery)) : (element) => DmgMastery.getMultiple(element, calc(attr.mastery))
     if (game === 'gs') {
       eleNum = isEle ? DmgMastery.getBasePct(ele, attr.element) : 1
       eleBase = isEle ? 1 + attr[ele] / 100 + masteryFactor(ele) : 1
