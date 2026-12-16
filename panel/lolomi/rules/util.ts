@@ -1,5 +1,5 @@
-import { Config } from "../config.ts";
 // @ts-nocheck — Fixed upstream formula source. The module adapter validates inputs and outputs.
+import { Config } from "../config.ts";
   // 圣遗物映射
   const artifactMap = {
     'jincheng': '烬城勇者绘卷',

@@ -39,3 +39,6 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 
 
 本轮已验证适配的上游来源及许可记录如下：1）yoimiya-kokomi/miao-plugin，固定 SHA 为 1b4ec2a9a18ebcbfd0a5ad6438fc0ebcb88ecf3c，保留 MIT 许可，同步内容包括新增安娜丝塔夏计算、调整桑多涅/米提亚/薇斯纳星烁伤害分类、stellar 技能独立暴击与武器银昼/秘星典谕加成、肇史之遗评分，主仓同步内置对应数据并更新资源 manifest；2）luleill/lolomi-calc，固定 SHA 为 5e9c5e97d7e6a67a999b995f8d588391cd90f75a，保留 Mulan/MIT 许可，同步内容包括新增萍末/青枰规则、共用队伍函数、数值资料以及仅保留角色装备字段的五份公开虚拟预设，并在 Bun/TS 适配中保持已有成对倍率兼容。
+
+
+本次提交仅基于仓库现有内容完成原神模块计算核心归并（calculation/damage-core.ts、calculation/attribute-value.ts、attributes.ts）及掠食者词条恢复（保留银昼新效果）。现有 Miao（MIT）与 Lolomi（Mulan/MIT）来源及许可均原样保留，未新增上游 SHA。
