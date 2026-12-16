@@ -18,7 +18,7 @@ test("更新后的默认Miao资料可识别两套新圣遗物、新四星武器�
   const cryo = artifacts.肇史之遗![4] as RuleBuff;
   expect(cryo.check!({ element: "冰" } as RuleContext)).toBe(true);
   expect(cryo.check!({ element: "火" } as RuleContext)).toBe(false);
-  expect(cryo.data).toMatchObject({ cpct: 40 });
+  expect(cryo.data).toMatchObject({ cpct: 20, stellarCpct: 20 });
   expect((artifacts.遥天奉翠华引![4] as RuleBuff).data).toEqual({ eDmg: 25, qDmg: 25 });
   expect((artifacts.遥天奉翠华引![2] as RuleBuff).data).toEqual({ recharge: 20 });
 });

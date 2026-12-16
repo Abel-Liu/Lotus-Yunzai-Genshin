@@ -1,5 +1,5 @@
-// @ts-nocheck — Fixed upstream formula source. The module adapter validates inputs and outputs.
 import { Config } from "../config.ts";
+// @ts-nocheck — Fixed upstream formula source. The module adapter validates inputs and outputs.
   // 圣遗物映射
   const artifactMap = {
     'jincheng': '烬城勇者绘卷',
@@ -157,6 +157,8 @@ import { Config } from "../config.ts";
     'Odette': '奥黛塔',
     'Alyosha': '阿罗夏',
     'Vodyanitsa': '沃雅妮莎',
+    'Pingmo': '萍末',
+    'QingPing': '青枰',
     'Vesna': '薇斯纳',
     'Mitya': '米提亚',
     'Valeriy': '瓦列里',

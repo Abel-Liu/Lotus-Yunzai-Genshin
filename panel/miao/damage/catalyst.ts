@@ -1,5 +1,4 @@
 import type { StaticStep, Step, WeaponEffects } from "./rule-types.ts";
-
 export default function (step: Step, staticStep: StaticStep): WeaponEffects {
   return {
     翡玉法球: {
@@ -114,10 +113,9 @@ export default function (step: Step, staticStep: StaticStep): WeaponEffects {
     },
     盈满之实: {
       title: '满层提高元素精通[mastery]，攻击力降低25%',
-      // The five stacks each reduce ATK by 5%, independently of refinement.
-      data: { atkPct: -25 },
       refine: {
-        mastery: step(24 * 5, 3 * 5)
+        mastery: step(24 * 5, 3 * 5),
+        atkPct: [-25, -25, -25, -25, -25]
       }
     },
     流浪的晚星: {
@@ -331,15 +329,10 @@ export default function (step: Step, staticStep: StaticStep): WeaponEffects {
       }
     }],
     秘星典谕: [staticStep('cdmg', 24), {
-      title: '满buff时，元素精通提升[mastery]点',
+      title: '满buff时，元素精通提升[mastery]点，星烁反应的暴击伤害提升[stellarCdmg]%',
       refine: {
-        mastery: step(48 + 24 * 3)
-      }
-    }, {
-      check: ({ params }) => params.Starsealed_Edict === true,
-      title: '3层「炬中法度」还会使装备者造成的星超导反应伤害的暴击伤害提升[cdmg]%',
-      refine: {
-        cdmg: step(12 * 3)
+        mastery: step(48 + 24 * 3),
+        stellarCdmg: step(12 * 3)
       }
     }],
   }

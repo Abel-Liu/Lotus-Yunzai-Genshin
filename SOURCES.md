@@ -36,3 +36,6 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 同步自 luleill/lolomi-calc 提交 [9c7f937](https://github.com/luleill/lolomi-calc/commit/9c7f937fe0fd7f8f6a14b1959ddcff2c94ebee59) 的安娜丝塔夏队伍伤害、出招顺序与荣勋均分及肇史之遗四件套按元素区别暴击率实现，并保留既有许可。
 
 本原神子仓变更范围仅限首次安装卡池日历的备用下载源配置，将其固定至原上游 yoimiya-kokomi/miao-plugin（遵循 AGPL-3.0 协议，游戏素材权属保留）的固定 SHA d0048a0ac0459fc2739279fb020cd977f3afbdbe，同时保留文件大小与 SHA256 校验机制；实际卡池配置与素材文件均维护在 Lotus-Yunzai 宿主内置资源中，并继续保留旧 fork 已吸收差异与历史来源。
+
+
+本轮已验证适配的上游来源及许可记录如下：1）yoimiya-kokomi/miao-plugin，固定 SHA 为 1b4ec2a9a18ebcbfd0a5ad6438fc0ebcb88ecf3c，保留 MIT 许可，同步内容包括新增安娜丝塔夏计算、调整桑多涅/米提亚/薇斯纳星烁伤害分类、stellar 技能独立暴击与武器银昼/秘星典谕加成、肇史之遗评分，主仓同步内置对应数据并更新资源 manifest；2）luleill/lolomi-calc，固定 SHA 为 5e9c5e97d7e6a67a999b995f8d588391cd90f75a，保留 Mulan/MIT 许可，同步内容包括新增萍末/青枰规则、共用队伍函数、数值资料以及仅保留角色装备字段的五份公开虚拟预设，并在 Bun/TS 适配中保持已有成对倍率兼容。

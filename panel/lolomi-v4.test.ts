@@ -35,7 +35,7 @@ test("V4新增后台辅助按辉映、元素和配装档位结算，达妮卡限
   expect(LIMITED_PLUS.Danica.fyPlus({ params: { Danica_mid: true }, element: "冰" })).toBe(3200);
   expect(LIMITED_PLUS.Danica.fyPlus({ params: { Danica_best: true, Danica_atk: 4500 }, element: "雷" })).toBe(3600);
   expect(LIMITED_PLUS.Danica.fyPlus({ params: { Danica_best: true }, element: "水" })).toBe(0);
-  const anastasya = TeamBuff.at(-2)!, danica = TeamBuff.at(-1)!;
+  const anastasya = TeamBuff.find(b => String(b.check).includes("Anastasya_low"))!, danica = TeamBuff.find(b => String(b.check).includes("Danica_low"))!;
   expect(buffValue(anastasya.data, "cdmg", { params: { Anastasya_low: true } })).toBe(24);
   expect(buffValue(anastasya.data, "cdmg", { params: { Anastasya_best: true } })).toBe(62.4);
   expect(buffValue(danica.data, "kx", { params: { Danica_low: true }, element: "冰" })).toBe(30);

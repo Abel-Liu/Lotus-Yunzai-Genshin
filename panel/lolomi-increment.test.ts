@@ -28,7 +28,7 @@ test("Gift of Heaven gates a single Hexerei holder by element and uses the highe
 test("commoner presets use fixed public equipment and support the existing query and donor grammar", async () => {
   const preset = await readPanelPreset("pm", theme);
   expect(preset.uid).toBe("999999995");
-  expect(Object.keys(preset.avatars)).toHaveLength(125);
+  expect(Object.keys(preset.avatars)).toHaveLength(127);
   expect(preset.avatars["10000002"]?.cons).toBe(0);
   expect(matchPanelPreset("pm刻晴")?.target).toBe("pm");
   expect(matchPanelPreset("#pm刻晴")?.command.uid).toBe("999999995");

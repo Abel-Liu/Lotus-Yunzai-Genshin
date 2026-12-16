@@ -92,7 +92,7 @@ let DmgAttr = {
       })
     })
 
-    lodash.forEach((game === 'gs' ? 'a,a2,a3,e,q,nightsoul' : 'a,a2,a3,e,e2,xe,xe2,q,q2,q3,t,t2,me,me2,mt,mt2,dot,break,elation').split(','), (key) => {
+    lodash.forEach((game === 'gs' ? 'a,a2,a3,e,q,nightsoul,stellar' : 'a,a2,a3,e,e2,xe,xe2,q,q2,q3,t,t2,me,me2,mt,mt2,dot,break,elation').split(','), (key) => {
       ret[key] = ret[key] || {
         pct: 0,
         multi: 0,
@@ -231,7 +231,7 @@ let DmgAttr = {
         title = title.replace(`[${key}]`, Format.comma(val, 1))
 
         // 技能提高
-        let tRet = /^(a|a2|a3|e|e2|q|q2|q3|t|t2|me|xe|xe2|mt|dot|break|nightsoul)(Def|Ignore|Dmg|Enemydmg|Plus|Pct|Cpct|Cdmg|Multi|Elevated|Merrymakes)$/.exec(key)
+        let tRet = /^(a|a2|a3|e|e2|q|q2|q3|t|t2|me|xe|xe2|mt|dot|break|nightsoul|stellar)(Def|Ignore|Dmg|Enemydmg|Plus|Pct|Cpct|Cdmg|Multi|Elevated|Merrymakes)$/.exec(key)
         if (tRet) {
           if (attr[tRet[1]!]) {
             (attr[tRet[1]!] as NumericFields)[tRet[2]!.toLowerCase()]! += val * 1 || 0

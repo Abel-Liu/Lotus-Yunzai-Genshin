@@ -17,3 +17,6 @@ Synced from luleill/lolomi-calc (equivalent to Gitee upstream commit e3e7bcf73d0
 新增可莉、迪卢克既有体系伤害计算与数值资料，补充罗莎莉亚、提纳里评分权重及 jx/hb/by 公开预设。
 
 同步上游 luleill/lolomi-calc（8a40a0d938898cd6662aec946f0e9550d18ebd3c -> 408df38c48c15ac26063c113ec956e2829581b30），保留 Mulan/MIT 许可且不采用宿主猴子补丁：更新天之美赐单魔导元素门控、双魔导40%及自身/队友同名取高防叠加规则与圣遗物完整名映射；同步本项目已注册消费的初音未来自定义规则轮转及天赋数值（非官方游戏正式角色）；更新 jx/hb/fz/by 预设并新增 pm 平民预设（公开虚拟 UID 999999995，仅保留角色装备字段，不含原用户元信息）。
+
+
+本轮已验证适配的上游来源及许可记录如下：1）yoimiya-kokomi/miao-plugin，固定 SHA 为 1b4ec2a9a18ebcbfd0a5ad6438fc0ebcb88ecf3c，保留 MIT 许可，同步内容包括新增安娜丝塔夏计算、调整桑多涅/米提亚/薇斯纳星烁伤害分类、stellar 技能独立暴击与武器银昼/秘星典谕加成、肇史之遗评分，主仓同步内置对应数据并更新资源 manifest；2）luleill/lolomi-calc，固定 SHA 为 5e9c5e97d7e6a67a999b995f8d588391cd90f75a，保留 Mulan/MIT 许可，同步内容包括新增萍末/青枰规则、共用队伍函数、数值资料以及仅保留角色装备字段的五份公开虚拟预设，并在 Bun/TS 适配中保持已有成对倍率兼容。

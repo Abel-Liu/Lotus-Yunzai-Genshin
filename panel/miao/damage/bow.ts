@@ -1,5 +1,4 @@
 import type { StaticStep, Step, WeaponEffects } from "./rule-types.ts";
-
 export default function (step: Step, staticStep: StaticStep): WeaponEffects {
   return {
     猎弓: false,
@@ -57,10 +56,9 @@ export default function (step: Step, staticStep: StaticStep): WeaponEffects {
 
     弓藏: {
       title: '普攻造成的伤害提升[aDmg]%，重击造成的伤害下降10%',
-      // The original -10 is constant at every refinement.
-      data: { a2Dmg: -10 },
       refine: {
-        aDmg: step(40)
+        aDmg: step(40),
+        a2Dmg: [-10, -10, -10, -10, -10]
       }
     },
 
@@ -129,15 +127,16 @@ export default function (step: Step, staticStep: StaticStep): WeaponEffects {
 
     掠食者: [{
       check: ({ element }) => element === '冰',
-      title: '掠食者：仅 PlayStation Network 生效，满层普攻与重击伤害提高[aDmg]%',
+      title: '满Buff普攻与重击伤害提高[aDmg]%',
       refine: {
-        aDmg: [20],
-        a2Dmg: [20]
+        aDmg: [20]
       }
     }, {
       check: ({ characterName }) => characterName === '埃洛伊',
-      title: '掠食者：仅 PlayStation Network 生效，埃洛伊攻击力提升66点',
-      data: { atkPlus: 66 }
+      title: '攻击力提升66点',
+      refine: {
+        atkPlus: [66, 66, 66, 66, 66]
+      }
     }],
 
     曚云之月: {
@@ -350,6 +349,13 @@ export default function (step: Step, staticStep: StaticStep): WeaponEffects {
         stellarSwirl: step(24),
         stellarVortex: step(24)
       }
-    }]
+    }],
+    银昼: {
+      title: '装备者施放元素战技或元素爆发时，攻击力提升[atkPct]%，星烁反应的暴击伤害提升[stellarCdmg]%',
+      refine: {
+        atkPct: step(40, 12),
+        stellarCdmg: step(40, 12)
+      }
+    }
   }
 }
