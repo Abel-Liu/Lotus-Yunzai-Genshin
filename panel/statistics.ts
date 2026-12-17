@@ -1,3 +1,5 @@
+import {parseFilters,filterAndSortAvatars,resolveCharacterGender} from './miao/character-filter.js';
+import {wifeCfg} from '../../../resources/builtin/games/miao/meta-gs/character/extra.js';
 import { createTranslator as createTextTranslator } from "../../../packages/i18n/index.ts";
 import messageCatalog from "../i18n/zh-CN.json";
 const $t = createTextTranslator("genshin", messageCatalog.messages);
@@ -63,7 +65,28 @@ export async function buildPanelStatistics(snapshot: PanelSnapshot, theme: Panel
     optional(a.weapon?.level, b.weapon?.level) || optional(a.weapon?.star, b.weapon?.star) ||
     optional(a.weapon?.affix, b.weapon?.affix) || optional(a.avatar.fetter, b.avatar.fetter);
   const compareOwned = (a: Row, b: Row) => compare(a, b) || b.avatar.id - a.avatar.id;
-  if (!theaterRoster) return result.sort(compareOwned);
+  if (!theaterRoster) {
+    const ordered=result.sort(compareOwned);
+    if (!filter?.query) return ordered;
+    const characters=new Map<number,Record<string,unknown>>();
+    for (const row of ordered) {
+      signal?.throwIfAborted();
+      const meta=object(theme.characters[row.avatar.id])??{};
+      const detail=await theme.metadata?.("meta-gs","character",row.avatar.name,"data.json");
+      characters.set(row.avatar.id,{...meta,id:row.avatar.id,name:row.avatar.name,detail,weaponTypeName:({sword:"单手剑",claymore:"双手剑",polearm:"长柄武器",bow:"弓",catalyst:"法器"}as Record<string,string>)[text(meta.weapon)]});
+    }
+    const filters=parseFilters(filter.query,{resolveCharacter:name=>[...characters.values()].find(c=>c.name===name||c.abbr===name)});
+    if (filters.unknown.length) return [];
+    if(filters.uid&&filters.uid!==snapshot.uid)return [];
+    return filterAndSortAvatars(ordered.map(row=>({...row.avatar,star:row.star,row})),filters,avatar=>characters.get(avatar.id),{getGender:avatar=>{
+      const character=characters.get(avatar.id);
+      for(const [group,entries]of Object.entries(wifeCfg)){
+        const names=String(entries).split(/[,，]\s*/u).map(name=>name.trim());
+        if(names.includes(avatar.name)||names.includes(text(character?.abbr)))return ['girlfriend','daughter'].includes(group)?'female':'male';
+      }
+      return resolveCharacterGender(avatar.id);
+    }}).map(entry=>entry.row);
+  }
   const owned = result.filter(row => !trials.has(row.avatar)).sort(compareOwned);
   // The original app inserts trial rows into the already sorted roster, then
   // sorts by element and training again, reversing the order of equal rows.

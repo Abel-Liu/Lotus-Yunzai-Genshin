@@ -395,7 +395,7 @@ export function matchConstellationEquipment(message: string): PanelCommand | und
 }
 
 export type TalentStatisticsSelection = { readonly day?: number | "today" | "tomorrow"; readonly star?: 4 | 5 };
-export type PanelStatisticsFilter = { readonly elements: readonly string[]; readonly star?: 4 | 5 };
+export type PanelStatisticsFilter = { readonly query?: string; readonly elements: readonly string[]; readonly star?: 4 | 5 };
 const statisticsElements = { 风: "anemo", 岩: "geo", 雷: "electro", 草: "dendro", 水: "hydro", 火: "pyro", 冰: "cryo" } as const;
 
 function statisticsDay(when?: string): TalentStatisticsSelection["day"] {
@@ -454,6 +454,11 @@ export function matchGenshinPanel(message: string): PanelCommand | undefined {
     const day = statisticsDay(when);
     const star = rarity ? /五|5/u.test(rarity) ? 5 : 4 : undefined;
     return statisticsCommand(target, { day, star });
+  }
+  const combined = /^#(?:原神)?角色\s+(.+?)(?:\s+档案\s*([1-9]\d{0,2}))?$/u.exec(message);
+  if (combined) {
+    const selection = statisticsCommand(combined[2]);
+    return selection && { ...selection, statisticsFilter: { elements: [], query: combined[1]!.trim() } };
   }
   const statistics = /^#(?:原神)?(?:面板)?练度统计\s*([1-9]\d{8,9}|(?:档案\s*)?[1-9]\d{0,2})?$/u.exec(message);
   if (statistics) return statisticsCommand(statistics[1]);
