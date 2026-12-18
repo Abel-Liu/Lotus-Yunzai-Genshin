@@ -71,3 +71,6 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 
 
 原神与崩坏：星穹铁道的标准导出默认标记为 UIGF v4.2，保留旧版读取、UIGF v2.3 及 SRGF 兼容逻辑。版本标记调整仅参考 [kissnavel/genshin 的 95b279a](https://github.com/kissnavel/genshin/commit/95b279a97c55a5c7b5ef3121707d08e4fc9df05e) 和 [f6b0ae5](https://github.com/kissnavel/genshin/commit/f6b0ae5f74d9c9ba63e2ae541a4c42e546795545)，许可沿用原模块声明。
+
+
+已采用 [yoimiya-kokomi/Miao-Yunzai 的探索更新](https://github.com/yoimiya-kokomi/Miao-Yunzai/commit/171cf1be6ef4f3900b4e2be452f3015974296cc6)，许可沿用原模块声明。7.3 版探索默认上限为成就 1923、角色 127、传送点 883、秘境 76，显式指定的兼容资料仍可覆盖默认值。沿用现有探索模板和声望展示，按官方返回的名称列出区域内所有具名供奉，须弥可同时显示梦之树与甘露池。

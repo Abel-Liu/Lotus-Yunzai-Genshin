@@ -75,10 +75,10 @@ export function buildPersonalExploration(uid: string, region: string, data: Json
         ? $t("panel.personal-exploration-model.text_d9de113500", { "turn": turn, "value2": medals ? $t("panel.personal-exploration-model.text_db259684a6", { "medals": medals }) : "" }) : undefined),
       metric($t("panel.personal-exploration-model.text_c3354e0ec8"), hard?.is_unlock === false ? $t("panel.personal-exploration-model.text_308d62ba23") : hard?.has_data && difficulty
         ? abyssDifficulty[difficulty - 1] : undefined)],
-    [metric($t("panel.personal-exploration-model.text_dc584a653c"), avatarCount, cap("avatar", 125)), metric($t("panel.personal-exploration-model.text_63f6f759c3"), count("full_fetter_avatar_num"),
+    [metric($t("panel.personal-exploration-model.text_dc584a653c"), avatarCount, cap("avatar", 127)), metric($t("panel.personal-exploration-model.text_63f6f759c3"), count("full_fetter_avatar_num"),
       avatarCount !== undefined && avatarCount >= 3 ? avatarCount - 3 : undefined),
-      metric($t("panel.personal-exploration-model.text_9ae8a7ba33"), count("way_point_number"), cap("way_point", 882)), metric($t("panel.personal-exploration-model.text_61cc0e09df"), count("domain_number"), cap("domain", 74)),
-      metric($t("panel.personal-exploration-model.text_52b0e1703d"), count("achievement_number"), cap("achievement", 1909))],
+      metric($t("panel.personal-exploration-model.text_9ae8a7ba33"), count("way_point_number"), cap("way_point", 883)), metric($t("panel.personal-exploration-model.text_61cc0e09df"), count("domain_number"), cap("domain", 76)),
+      metric($t("panel.personal-exploration-model.text_52b0e1703d"), count("achievement_number"), cap("achievement", 1923))],
     [metric($t("panel.personal-exploration-model.text_07ee14024b"), totalChests, maxChests), acquisition, ...chests.slice(0, 3)],
     [...chests.slice(3), fromStats("anemo"), fromStats("geo"), fromStats("electro")],
     [fromStats("dendro"), fromStats("hydro"), fromStats("pyro"), fromStats("lunar"),
@@ -117,13 +117,15 @@ export function buildPersonalExploration(uid: string, region: string, data: Json
       if (value !== undefined) details.push(metric(areaNames[child]!, value));
     }
     if (offeringAreas.has(id) && Array.isArray(row.offerings)) {
-      const offering = object(row.offerings[0]);
+      for (const entry of row.offerings) {
+      const offering = object(entry);
       const label = name(offering?.name, 22).replace(/^.*流明石.*$/u, "流明石").replace(/^.*摹忆中枢.*$/u, "摹忆中枢");
       const level = whole(offering?.level, 100);
       if (label && level !== undefined) {
         const offering = metric(label, $t("panel.personal-exploration-model.text_53b1d12334", { "level": level }));
         details.push(offering);
         extras.push(offering);
+      }
       }
     }
     extraDetails.set(id, extras);

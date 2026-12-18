@@ -506,3 +506,10 @@ test('oversized roster dimensions trigger pagination before loading card assets'
   {count:127,fiveStars:100,gold:100,page:1,pages:1,mode:'gpu'})).rejects.toBeInstanceOf(ImageSizeLimitError);
  expect(loads).toBe(0);
 });
+
+test('7.3 exploration defaults and multiple named offerings remain complete',()=>{
+ const result=buildPersonalExploration(role.uid,role.region,{...data,world_explorations:[{id:8,name:'须弥',exploration_percentage:1000,offerings:[{name:'梦之树',level:50},{name:'甘露池',level:6}]}]})!;
+ expect(result.rows[1]!.map(x=>x.total)).toEqual([127,undefined,883,76,1923]);
+ expect(result.regions.find(x=>x.id===8)?.details).toContainEqual({label:'梦之树',value:'50级'});
+ expect(result.regions.find(x=>x.id===8)?.details).toContainEqual({label:'甘露池',value:'6级'});
+});
