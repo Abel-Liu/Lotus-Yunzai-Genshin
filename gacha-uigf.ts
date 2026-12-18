@@ -57,7 +57,7 @@ type ExportInfo = {
 export type GenshinUigfDocument =
   | { readonly info: ExportInfo & { readonly uid: string; readonly lang: "zh-cn"; readonly uigf_version: "v2.3" };
       readonly list: readonly ExportRow[] }
-  | { readonly info: ExportInfo & { readonly version: "v4.0" };
+  | { readonly info: ExportInfo & { readonly version: "v4.2" };
       readonly hk4e: readonly [{ readonly uid: string; readonly lang: "zh-cn"; readonly timezone: 8;
         readonly list: readonly ExportRow[] }] };
 
@@ -247,5 +247,5 @@ export function exportGenshinUigf(history: GenshinPreviousGacha, options: Genshi
     return { ...row, item_id: row.item_id };
   });
   return version === "v2" ? { info: { uid, lang: "zh-cn", ...info, uigf_version: "v2.3" }, list } :
-    { info: { ...info, version: "v4.0" }, hk4e: [{ uid, lang: "zh-cn", timezone: cnTimezone, list }] };
+    { info: { ...info, version: "v4.2" }, hk4e: [{ uid, lang: "zh-cn", timezone: cnTimezone, list }] };
 }

@@ -68,3 +68,6 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 
 
 原 #角色 名片卡片基于当前模块既有的 Miao 许可来源实现。此次改动为 Lotus-Yunzai 本地的渲染尺寸保护，无新上游 SHA。
+
+
+原神与崩坏：星穹铁道的标准导出默认标记为 UIGF v4.2，保留旧版读取、UIGF v2.3 及 SRGF 兼容逻辑。版本标记调整仅参考 [kissnavel/genshin 的 95b279a](https://github.com/kissnavel/genshin/commit/95b279a97c55a5c7b5ef3121707d08e4fc9df05e) 和 [f6b0ae5](https://github.com/kissnavel/genshin/commit/f6b0ae5f74d9c9ba63e2ae541a4c42e546795545)，许可沿用原模块声明。
