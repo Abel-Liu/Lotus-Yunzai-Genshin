@@ -216,6 +216,13 @@ export async function renderPersonalRoster(snapshot: PanelSnapshot, rows: readon
   readonly inlineImageByteLimit?: number; readonly signal?: AbortSignal; readonly scale?: 2; readonly qFace?: boolean }) {
   const width = 740, columns = personalRosterColumns, box = 105;
   const hasAreas = !!overview?.areasByName.has("蒙德"), hasChests = !!overview?.chests.some(chest => chest.value !== undefined);
+  const rowHeight = 197.5, gridHeight = Math.ceil(rows.length / columns) * rowHeight + 16;
+  const gridTop = 125 + (overview ? 0 : 24) + (hasAreas ? 118.5 : 0) + (hasChests ? 80 : 0);
+  const noticeTop = gridTop + 36 + gridHeight;
+  const height = noticeTop + 82;
+  if (Math.max(width, height + 64) * (1036 / width) * (scale ?? 4) > 8192) {
+    throw new ImageSizeLimitError($t("panel.personal-record-card.text_e38883806c"));
+  }
   const alias = rosterPortraitName(theme, snapshot.rosterFace) || firstName || rows[0]?.avatar.name;
   const [backdrop, userBanner, userFace, cities, chests, unknownRelic, stars, mini, family] = await Promise.all([
     theme.picture("common", "bg", "bg-hydro.webp"),
@@ -230,10 +237,6 @@ export async function renderPersonalRoster(snapshot: PanelSnapshot, rows: readon
     originalFonts(theme.resourceRoot || Bun.env.LOTUS_GENSHIN_PANEL_THEME_DIR?.trim() || genshinGachaThemeDirectory(),
       "common/font", "HYWH-65W.ttf"),
   ]);
-  const rowHeight = 197.5, gridHeight = Math.ceil(rows.length / columns) * rowHeight + 16;
-  const gridTop = 125 + (overview ? 0 : 24) + (hasAreas ? 118.5 : 0) + (hasChests ? 80 : 0);
-  const noticeTop = gridTop + 36 + gridHeight;
-  const height = noticeTop + 82;
   const profile = rosterTime(snapshot._profile), mys = rosterTime(snapshot._mys);
   const rarityImage = (rating: number | undefined) => stars[(rating ?? 0) - 1];
 

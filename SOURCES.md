@@ -65,3 +65,6 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 
 
 本模块的角色筛选功能改编自 MIT 许可的 yoimiya-kokomi/miao-plugin（固定提交 63d1b29097bf85f66523aa73bb261d7c9d29319e）中的 CharacterFilter.js，并参考原上游提交 94218d06c78b4e42d15ee67182d32349386b2845。筛选仅基于角色现有缓存与内置数据（内置天赋/被动、wifeCfg 及原上游少数新角色性别回退），不涉及联网获取他人隐私。
+
+
+原 #角色 名片卡片基于当前模块既有的 Miao 许可来源实现。此次改动为 Lotus-Yunzai 本地的渲染尺寸保护，无新上游 SHA。

@@ -493,3 +493,16 @@ test("探索部分新组保留未映射区域，错误子项不覆盖有效聚�
     { label: "来歆山", value: "0%" }, { label: "祀珑典仪", value: "6级" },
   ]));
 });
+
+
+test('oversized roster dimensions trigger pagination before loading card assets',async()=>{
+ const {renderPersonalRoster}=await import('./personal-record-card.ts');
+ const {buildPanelStatistics}=await import('./statistics.ts');
+ const avatar={id:10000089,name:'芙宁娜',elem:'hydro',level:90,talent:{},artis:{},_source:'enka'};
+ const snapshot={uid:role.uid,avatars:{[avatar.id]:avatar}};
+ const row=(await buildPanelStatistics(snapshot,assets,undefined,false))[0]!;
+ let loads=0;
+ await expect(renderPersonalRoster(snapshot,Array.from({length:127},()=>row),{...assets,async picture(){loads++;throw Error('asset load before size guard');}},
+  {count:127,fiveStars:100,gold:100,page:1,pages:1,mode:'gpu'})).rejects.toBeInstanceOf(ImageSizeLimitError);
+ expect(loads).toBe(0);
+});
