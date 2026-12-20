@@ -180,7 +180,8 @@ export async function renderTrainingStatistics(snapshot: PanelSnapshot, rows: re
     ctx.save();
     shadow(ctx, "#000", 3, 1);
     write("#面板练度统计", 35, 63, 36, { title: true });
-    write($t("panel.training-statistics-card.text_eebb4bced5", { "uid": snapshot.uid, "total": total }), 35, 88, 16);
+    const summary = rows[0]?.selectionSummary;
+    leftFit(ctx, writer, summary ? `UID:${snapshot.uid} · ${summary}` : $t("panel.training-statistics-card.text_eebb4bced5", { "uid": snapshot.uid, "total": total }), 35, 88, 16, 530, "#fff");
     ctx.restore();
 
     panel(ctx, undefined, [tableX, tableY, tableWidth, noticeY - tableY + noticeHeight], () => {
@@ -195,6 +196,12 @@ export async function renderTrainingStatistics(snapshot: PanelSnapshot, rows: re
         write(offset + index + 1, cellCenter(0), y + 23, 14, { color: ink, align: "center" });
         contain(ctx, portraits[index], [columns[1]! + 3, y + 3, 30, 30]);
         leftFit(ctx, writer, row.name, columns[1]! + 38, y + 23, 14, columns[2]! - columns[1]! - 42, starInk[row.star ?? 0] ?? ink);
+        if (row.isUnowned) {
+          fill(ctx, "#f0f0f0bb", [columns[2]!, y, tableWidth + tableX - columns[2]!, rowHeight]);
+          write($t("panel.upstream-20261220.unownedLabel"), columns[2]! + 12, y + 23, 12, { color: "#777" });
+          rowGrid(ctx, y, "#aaa5", columns);
+          return;
+        }
         write(row.avatar.level, cellCenter(2), y + 23, 14, { color: ink, align: "center" });
         const cons = row.avatar.cons;
         if (cons !== undefined) fill(ctx, consColors[cons] ?? "#666", [cellCenter(3) - 8, y + 7, 16, 22], 3);

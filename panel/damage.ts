@@ -431,8 +431,15 @@ export async function readLegacyArtifactRuleProperties(avatar: PanelAvatar, them
       return number === undefined ? [] : [{ key, value: String(number) }];
     });
   } catch (error) {
-    if (error instanceof Unavailable) return [];
-    throw error;
+    if (!(error instanceof Unavailable)) throw error;
+    // Scoring needs the source panel numbers even when this character has no
+    // legacy damage formula. Do not require unrelated talent callbacks for it.
+    const original = await readOriginalPanelNumbers(avatar, theme);
+    if (!original) return [];
+    return ["hp", "cpct", "cdmg", "mastery", "recharge"].flatMap(key => {
+      const number = finite(original.values[key]);
+      return number === undefined ? [] : [{ key, value: String(number) }];
+    });
   }
 }
 

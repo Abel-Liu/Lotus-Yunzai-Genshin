@@ -301,6 +301,7 @@ export function createGenshinPanelQuery(
     readonly offerLegacyPanelRecovery?: LegacyPanelRecoveryOffer;
     readonly reply?: (message: string | Image, quote?: boolean, options?: ReplyOptions) => unknown;
   }): Promise<Reply | undefined> => {
+    if (/^#(?:原神)?角色筛选(?:帮助|说明)$/u.test(message)) return "https://www.lotusshared.cn/yunzai/";
     const signal = genshinScopedSignal(context, panelLifecycleSignal);
     if (signal.aborted) return;
     const extreme = matchLegacyGenshinExtremePanel(message);
@@ -757,7 +758,8 @@ export function createGenshinPanelQuery(
         const talentTitle = schedule && [$t("panel.panel.text_5f49c48407"), schedule.day.label, talent?.star === 5 ? $t("panel.panel.text_789a6953ec") : talent?.star === 4 ? $t("panel.panel.text_1077b809a5") : ""]
           .filter(Boolean).join(" · ");
         const title = $t("panel.panel.text_23a69e7dd7", { "uid": uid, "value2": talentTitle ?? $t("panel.panel.text_bffbef245c"), "length": rows.length });
-        const statisticsText = (page: readonly PanelStatisticRow[]) => page.map(({ avatar, talents, weapon, rating, fetter, materials }) => {
+        const statisticsText = (page: readonly PanelStatisticRow[]) => page.map(({ avatar, talents, weapon, rating, fetter, materials, isUnowned }) => {
+          if (isUnowned) return `${avatar.name} · ${$t("panel.upstream-20261220.unownedLabel")}`;
           const entries = schedule ?
             [$t("panel.panel.text_d06082d9a1", { "value1": materials?.weekly?.name ?? "—" }), $t("panel.panel.text_aec662f0ef", { "value1": materials?.talent?.name ?? "—" }), materials?.talent?.days ?? ""] :
             [$t("panel.panel.text_7a55796abf", { "value1": weapon?.name ?? "—" }), rating ? $t("panel.panel.text_6d9506b8c4", { "rank": rating.rank, "value2": rating.score.toFixed(1) }) : $t("panel.panel.text_8f86f08586")];
@@ -806,7 +808,7 @@ export function createGenshinPanelQuery(
           return { type: "forward", nodes: [explanation, statisticsText(rows)] };
         }
         const pages: (string | Image)[] = [];
-        const pageSize = schedule ? panelStatisticsPageSize : rows.length;
+        const pageSize = command.statisticsFilter ? Math.min(panelStatisticsPageSize, 24) : schedule ? panelStatisticsPageSize : rows.length;
         for (let offset = 0; offset < rows.length; offset += pageSize) {
           const page = rows.slice(offset, offset + pageSize);
           await verify();
@@ -824,6 +826,14 @@ export function createGenshinPanelQuery(
         if (pages.length === 1) {
           const result = pages[0]!;
           return typeof result === "string" ? `${title}\n${result}` : result;
+        }
+        if (command.statisticsFilter) {
+          const images = pages.filter((page): page is Image => typeof page !== "string");
+          const batches = images.length === pages.length && batchInlineImagePages(images, context.inlineImageByteLimit, image => image.file.byteLength);
+          if (batches && batches.length > 1) return {
+            type: "forward-image-batches", beforeSend: verify,
+            batches: batches.map((images, index) => index === 0 ? [title, ...images] : images),
+          };
         }
         return { type: "forward", nodes: [title, ...pages] };
       }

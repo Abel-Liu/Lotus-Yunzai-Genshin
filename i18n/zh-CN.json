@@ -555,6 +555,10 @@
     "gacha.error": {
       "description": "抽卡更新失败诊断",
       "source": "index.ts"
+    },
+    "panel.upstream-20261220": {
+      "description": "#角色、#练度统计、#角色列表均支持条件筛选（如 #角色 璃月 护盾、#角色 生命头、#练度统计 冰伤杯、#角色列表 治疗），其中地区按天赋书判定并含角色归属例外，治疗/护盾/减抗/减防依据技能、天赋及已拥有角色的实际命座判定，推荐主词条才按通用评分权重判定。仅 #角色 条件查询会附加未拥有角色（按0命判定且不计金数），#练度统计与#角色列表只列出已拥有角色。总金数按已拥有五星角色（命座+1）与已装备五星武器精炼数计算，排除免费旅行者、埃洛伊、奇偶及星锋剑，常驻五星计入总金数但不计入限定金。",
+      "source": "plugins/genshin/panel/statistics.ts"
     }
   },
   "messages": {
@@ -2914,7 +2918,11 @@
     "gacha.error.unsupported": "当前游戏版本或所选区服暂不支持",
     "gacha.error.render": "记录图片生成失败，可稍后重新尝试查询本地记录",
     "gacha.error.api-rejected": "官方接口拒绝了本次请求，已记录返回错误码",
-    "gacha.error.unknown": "更新过程未完成，已记录异常诊断信息"
+    "gacha.error.unknown": "更新过程未完成，已记录异常诊断信息",
+    "panel.upstream-20261220.unownedLabel": "未拥有",
+    "panel.upstream-20261220.filteredSummary": "已拥有 {owned}/{total} · 总金数 {gold}（限定 {limited}）",
+    "panel.upstream-20261220.danicaCombat": "双暴",
+    "panel.upstream-20261220.annaBuff": "安娜丝塔夏技能开启时，按4层计算提供 [cdmg]% 暴击伤害，按冰角色数提供 [atkPct]% 攻击力，按雷角色数提供 [mastery] 元素精通（默认2冰2雷）。"
   },
   "parameters": {
     "panel.personal-abyss-summary-card.schedule": {

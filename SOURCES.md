@@ -74,3 +74,8 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 
 
 已采用 [yoimiya-kokomi/Miao-Yunzai 的探索更新](https://github.com/yoimiya-kokomi/Miao-Yunzai/commit/171cf1be6ef4f3900b4e2be452f3015974296cc6)，许可沿用原模块声明。7.3 版探索默认上限为成就 1923、角色 127、传送点 883、秘境 76，显式指定的兼容资料仍可覆盖默认值。沿用现有探索模板和声望展示，按官方返回的名称列出区域内所有具名供奉，须弥可同时显示梦之树与甘露池。
+
+
+## 2026-12-20
+
+本轮原神改动已采用 [yoimiya-kokomi/miao-plugin `e7fa3fef6d102775e63d7824dfdaf0fef70ebe91`](https://github.com/yoimiya-kokomi/miao-plugin/tree/e7fa3fef6d102775e63d7824dfdaf0fef70ebe91) 中对应原神角色评分、天赋计算与条件筛选扩展范围的增量，未采用全部上游改动。

@@ -131,7 +131,7 @@ export const usefulAttr = {
   米提亚: { hp: 0, atk: 0, def: 0, cpct: 100, cdmg: 100, mastery: 100, dmg: 0, phy: 0, recharge: 50, heal: 0 },
   瓦列里: { hp: 0, atk: 100, def: 0, cpct: 0, cdmg: 0, mastery: 0, dmg: 0, phy: 0, recharge: 100, heal: 0 },
   达妮卡: { hp: 0, atk: 100, def: 0, cpct: 0, cdmg: 0, mastery: 0, dmg: 0, phy: 0, recharge: 100, heal: 0 },
-  安娜丝塔夏: { hp: 0, atk: 100, def: 0, cpct: 100, cdmg: 100, mastery: 100, dmg: 0, phy: 0, recharge: 75, heal: 0 }
+  安娜丝塔夏: { hp: 0, atk: 100, def: 0, cpct: 100, cdmg: 100, mastery: 100, dmg: 0, phy: 0, recharge: 45, heal: 0 }
 }
 
 type Weights = Readonly<Record<string, number>>;
@@ -146,6 +146,19 @@ interface ArtifactRuleInputs {
   rule(title: string, weight: Weights): ArtifactRuleResult;
 }
 export const characterRules: Readonly<Record<string, (inputs: ArtifactRuleInputs) => ArtifactRuleResult>> = {
+  "达妮卡": function ({ cons, attr, def }) {
+    const title = [];
+    const weight = { ...usefulAttr['达妮卡'] };
+    if (cons > 0) {
+      weight.recharge -= 50;
+      title.push($t("panel.miao.character-artifact-rules.text_c63c900816"));
+    }
+    if (attr.cpct * 2 + attr.cdmg >= 240) {
+      title.push($t("panel.upstream-20261220.danicaCombat"));
+      weight.cpct = 100; weight.cdmg = 100; weight.mastery = 60;
+    }
+    return def(weight, title);
+  },
   "七七": function ({ attr, def }) {
     let title = []
     let particularAttr = { ...usefulAttr['七七'] }

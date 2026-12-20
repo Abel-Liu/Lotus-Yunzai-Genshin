@@ -1,4 +1,5 @@
-import {parseFilters,filterAndSortAvatars,resolveCharacterGender} from './miao/character-filter.js';
+import {parseFilters,filterAndSortAvatars,resolveCharacterGender,REGION_OVERRIDE,resolveCharacterRoles,extractCharacterArtiMains} from './miao/character-filter.js';
+import { usefulAttr } from './miao/character-artifact-rules.ts';
 import {wifeCfg} from '../../../resources/builtin/games/miao/meta-gs/character/extra.js';
 import { createTranslator as createTextTranslator } from "../../../packages/i18n/index.ts";
 import messageCatalog from "../i18n/zh-CN.json";
@@ -51,6 +52,8 @@ export async function buildPanelStatistics(snapshot: PanelSnapshot, theme: Panel
       fetter: travelerIds.has(avatar.id) || avatar.id === 10000117 || avatar.id === 10000118 ? 10 : avatar.fetter,
       talents, weapon, sets: completeSets(avatar),
       rating: rating && { score: rating.total, rank: rating.rank },
+      isUnowned: undefined as boolean | undefined,
+      selectionSummary: undefined as string | undefined,
     });
   }
   // Match the orderBy(...).reverse() in MIT miao-plugin models/Player.js.
@@ -69,16 +72,36 @@ export async function buildPanelStatistics(snapshot: PanelSnapshot, theme: Panel
     const ordered=result.sort(compareOwned);
     if (!filter?.query) return ordered;
     const characters=new Map<number,Record<string,unknown>>();
+    if (filter.includeUnowned) {
+      const key = (id: number) => travelerIds.has(id) ? "traveler" : [10000117,10000118].includes(id) ? "manekin" : String(id);
+      const owned = new Set(Object.values(snapshot.avatars).map(avatar => key(avatar.id)));
+      for (const entry of Object.values(theme.characters)) {
+        const meta = object(entry), id = whole(meta?.id, Number.MAX_SAFE_INTEGER), name = text(meta?.name);
+        if (!id || !name || owned.has(key(id)) || ![4,5].includes(Number(meta?.star))) continue;
+        owned.add(key(id));
+        const avatar: PanelAvatar = {id,name,elem:text(meta?.elem)==="multi"?"anemo":text(meta?.elem),level:1,star:whole(meta?.star,5),cons:0,talent:{},artis:{},_source:"unowned"};
+        ordered.push({avatar,name:text(meta?.abbr)||name,star:avatar.star,fetter:undefined,talents:panelTalentLevels(avatar,meta),weapon:undefined,sets:[],rating:undefined,isUnowned:true,selectionSummary:undefined});
+      }
+    }
     for (const row of ordered) {
       signal?.throwIfAborted();
       const meta=object(theme.characters[row.avatar.id])??{};
       const detail=await theme.metadata?.("meta-gs","character",row.avatar.name,"data.json");
       characters.set(row.avatar.id,{...meta,id:row.avatar.id,name:row.avatar.name,detail,weaponTypeName:({sword:"单手剑",claymore:"双手剑",polearm:"长柄武器",bow:"弓",catalyst:"法器"}as Record<string,string>)[text(meta.weapon)]});
     }
-    const filters=parseFilters(filter.query,{resolveCharacter:name=>[...characters.values()].find(c=>c.name===name||c.abbr===name)});
+    const filters=parseFilters(filter.query,{regionNames:[...talentRegions,"至冬","其他"],resolveCharacter:name=>[...characters.values()].find(c=>c.name===name||c.abbr===name)});
     if (filters.unknown.length) return [];
     if(filters.uid&&filters.uid!==snapshot.uid)return [];
-    return filterAndSortAvatars(ordered.map(row=>({...row.avatar,star:row.star,row})),filters,avatar=>characters.get(avatar.id),{getGender:avatar=>{
+    const matches = filterAndSortAvatars(ordered.map(row=>({...row.avatar,star:row.star,isUnowned:row.isUnowned,row})),filters,avatar=>characters.get(avatar.id),{
+      getBody:avatar=>String(wifeCfg.daughter).split(/[,，]\s*/u).some(name=>name===avatar.name||name===text(characters.get(avatar.id)?.abbr))?"loli":"",
+      getRegion:avatar=>{
+        const fixed=REGION_OVERRIDE[avatar.id];if(fixed)return fixed;
+        const detail=object(characters.get(avatar.id)?.detail),book=text(object(detail?.materials)?.talent);
+        const family=/^「(.+)」/u.exec(book)?.[1];return family?bookGroups.get(family)?.region??"":"";
+      },
+      getRoles:(avatar,character)=>resolveCharacterRoles(avatar,character,usefulAttr),
+      getArtiMains:(avatar,character)=>extractCharacterArtiMains(avatar,character,usefulAttr),
+      getGender:avatar=>{
       const character=characters.get(avatar.id);
       for(const [group,entries]of Object.entries(wifeCfg)){
         const names=String(entries).split(/[,，]\s*/u).map(name=>name.trim());
@@ -86,6 +109,10 @@ export async function buildPanelStatistics(snapshot: PanelSnapshot, theme: Panel
       }
       return resolveCharacterGender(avatar.id);
     }}).map(entry=>entry.row);
+    const ownedMatches=matches.filter(row=>!row.isUnowned);
+    const gold=summarizeCharacterGold(ownedMatches);
+    const summary=$t("panel.upstream-20261220.filteredSummary",{owned:ownedMatches.length,total:matches.length,gold:gold.total,limited:gold.limited});
+    return matches.map(row=>({...row,selectionSummary:summary}));
   }
   const owned = result.filter(row => !trials.has(row.avatar)).sort(compareOwned);
   // The original app inserts trial rows into the already sorted roster, then
@@ -99,6 +126,23 @@ export async function buildPanelStatistics(snapshot: PanelSnapshot, theme: Panel
 }
 
 export type PanelStatistic = Awaited<ReturnType<typeof buildPanelStatistics>>[number];
+
+export function summarizeCharacterGold(rows: readonly PanelStatistic[]) {
+  const standardCharacters=new Set(["迪卢克","琴","七七","莫娜","刻晴","提纳里","迪希雅","梦见月瑞希"]);
+  const standardWeapons=new Set(["天空之翼","阿莫斯之弓","天空之刃","风鹰剑","天空之傲","狼的末路","天空之脊","和璞鸢","天空之卷","四风原典"]);
+  let total=0,limited=0;
+  for(const row of rows){
+    if(row.isUnowned)continue;
+    const avatar=row.avatar;
+    if(row.star===5&&!travelerIds.has(avatar.id)&&avatar.id!==10000062&&![10000117,10000118].includes(avatar.id)){
+      const count=(avatar.cons??0)+1;total+=count;if(!standardCharacters.has(avatar.name))limited+=count;
+    }
+    if(row.weapon?.star===5&&row.weapon.name!=="星锋剑"){
+      const count=Math.max(row.weapon.affix??1,1);total+=count;if(!standardWeapons.has(row.weapon.name))limited+=count;
+    }
+  }
+  return {total,limited};
+}
 
 const bookDays = [$t("panel.statistics.text_3d8720d0ec"), $t("panel.statistics.text_6630eb959c"), $t("panel.statistics.text_1f197e24d6")];
 const weekdays = [$t("panel.statistics.text_c430f4c12e"), $t("panel.statistics.text_d1378a68e6"), $t("panel.statistics.text_2961168962"), $t("panel.statistics.text_e9d3b01a5a"), $t("panel.statistics.text_572388f3b0"), $t("panel.statistics.text_f9aa11dbb1"), $t("panel.statistics.text_ee239f3943")];

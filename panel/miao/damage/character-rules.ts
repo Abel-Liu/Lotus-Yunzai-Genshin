@@ -1,3 +1,6 @@
+import { createTranslator } from "../../../../../packages/i18n/index.ts";
+import messageCatalog from "../../../i18n/zh-CN.json";
+const $t = createTranslator("genshin", messageCatalog.messages);
 // Original character rule bodies from resources/meta-gs/character/**/calc.js.
 import lodash, { Format } from './compat.ts'
 import type { CharacterRule, DamageResult, RuleBuff, RuleContext, RuleDetail } from './rule-types.ts'
@@ -51,11 +54,11 @@ export const characterDamageRules: Readonly<Record<string, () => CharacterRule>>
     const buffs: (RuleBuff | string)[] = [
       {
         check: ({ params }) => params.skills_1 === true,
-        title: '安娜丝塔夏天赋：施放元素战技极星圣裁后，获得「荣勋」：暴击伤害提升[cdmg]%，攻击力提升[atkPct]%，元素精通提升[mastery]',
+        title: $t("panel.upstream-20261220.annaBuff"),
         data: {
-          cdmg: ({ cons }) => 3 * (cons >= 4 ? 12 * 1.3 : 12),
-          atkPct: ({ cons }) => 3 * (cons >= 1 ? (cons >= 4 ? 15 * 1.3 : 15) : 0),
-          mastery: ({ cons }) => 3 * (cons >= 1 ? (cons >= 4 ? 60 * 1.3 : 60) : 0),
+          cdmg: ({ cons }) => 4 * (cons >= 4 ? 12 * 1.3 : 12),
+          atkPct: ({ cons, params }) => (params.cryoNums || 2) * (cons >= 1 ? (cons >= 4 ? 15 * 1.3 : 15) : 0),
+          mastery: ({ cons, params }) => (params.electroNums || 2) * (cons >= 1 ? (cons >= 4 ? 60 * 1.3 : 60) : 0),
         }
       },
       {
