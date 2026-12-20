@@ -109,6 +109,17 @@ test("official totals preserve old units, only current team is returned and deta
   expect(teamDamagePages({ uid, profileId: 3, members, result: sections, detail: false })).toEqual([]);
 });
 
+test("provider's standalone Bloom source survives while foreign actors and unverified source labels are rejected", () => {
+  const members = [{ id: furina, name: "芙宁娜", level: 90, cons: 0, weapon: "无锋剑", weaponLevel: 90, weaponAffix: 1, stats: [] }];
+  const reaction = { name: "绽放反应伤害\n1.2W", ename: "" };
+  const parsed = parseTeamDamageResult({ ...result, chart_data: [...result.chart_data, reaction] }, members);
+  expect(parsed.contributions).toContainEqual({ name: "绽放反应伤害", value: 12000 });
+  for (const source of [{ name: "胡桃\n1.2W", ename: "" }, { name: "未知伤害\n1.2W", ename: "" }, { ...reaction, ename: "OtherAvatar" }]) {
+    expect(() => parseTeamDamageResult({ ...result, chart_data: [source] }, members)).toThrow(/无效/);
+  }
+  expect(() => parseTeamDamageResult({ ...result, chart_data: [reaction], role_list: [{ role: "胡桃" }] }, members)).toThrow("其他队伍角色");
+});
+
 test("队伤按旧静态面板取数，角色没有独立单人伤害公式也可参加计算", async () => {
   const avatar = readPanel(uid, stored, theme)!.avatars[furina]!;
   const name = "达妮卡";

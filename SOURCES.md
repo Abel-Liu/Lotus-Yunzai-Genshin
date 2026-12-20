@@ -79,3 +79,8 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 ## 2026-12-20
 
 本轮原神改动已采用 [yoimiya-kokomi/miao-plugin `e7fa3fef6d102775e63d7824dfdaf0fef70ebe91`](https://github.com/yoimiya-kokomi/miao-plugin/tree/e7fa3fef6d102775e63d7824dfdaf0fef70ebe91) 中对应原神角色评分、天赋计算与条件筛选扩展范围的增量，未采用全部上游改动。
+
+
+## 队伍伤害响应兼容（2026-12-20）
+
+原神「#队伍伤害」调用提瓦特小助手在线服务 https://api.lelaer.com/ys/getTeamResult.php 。2026-12-20 使用合成面板、未携带账号凭据实测，服务对雷国、菈乌玛／奈芙尔／爱诺／纳西妲及含米提亚的阵容均返回了计算结果。本次仅适配 chart_data 中 ename 为空且名称为「绽放反应伤害」的独立伤害项，保留原值并单列，不分摊给角色。其他角色和阵容的支持情况以服务端为准。

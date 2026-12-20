@@ -109,10 +109,15 @@ export function parseTeamDamageResult(raw: Json, members: readonly TeamMember[])
   const seconds = decimal(totalMatch?.[1]);
   const declaredTotal = decimal(totalMatch?.[2]);
   const names = new Set(members.map(member => member.name));
+  // The provider reports Bloom as a separate source rather than assigning it
+  // to one avatar. Keep the observed label without accepting arbitrary actors.
+  const reactionSources = new Set(["绽放反应伤害"]);
   const contributions = rows(raw.chart_data, 16).map(row => {
     const [name, amount] = String(row.name ?? "").split("\n");
     const value = decimal(amount);
-    if (!name || !names.has(name) || value === undefined) throw new TypeError($t("panel.team-damage-model.text_1b7fa6c858"));
+    if (!name || (!names.has(name) && !(reactionSources.has(name) && row.ename === "")) || value === undefined) {
+      throw new TypeError($t("panel.team-damage-model.text_1b7fa6c858"));
+    }
     return { name, value: Math.round(value) };
   }).sort((a, b) => b.value - a.value);
   for (const row of rows(raw.role_list, 16)) {
