@@ -69,7 +69,7 @@ test("Danica scoring changes only at the actual constellation and crit threshold
   } as never);
   expect(score(0, 60, 119).attrWeight).toMatchObject({ recharge: 100, cpct: 0, mastery: 0 });
   expect(score(1, 60, 119).attrWeight).toMatchObject({ recharge: 50, cpct: 0 });
-  expect(score(1, 60, 120).attrWeight).toMatchObject({ recharge: 50, cpct: 100, cdmg: 100, mastery: 60 });
+  expect(score(1, 60, 120).attrWeight).toMatchObject({ recharge: 50, cpct: 100, cdmg: 100, atk: 75, mastery: 75 });
 });
 
 test("Danica can derive scoring attributes without a legacy damage formula or recorded final stats", async () => {

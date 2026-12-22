@@ -155,7 +155,7 @@ export const characterRules: Readonly<Record<string, (inputs: ArtifactRuleInputs
     }
     if (attr.cpct * 2 + attr.cdmg >= 240) {
       title.push($t("panel.upstream-20261220.danicaCombat"));
-      weight.cpct = 100; weight.cdmg = 100; weight.mastery = 60;
+      weight.atk = 75; weight.cpct = 100; weight.cdmg = 100; weight.mastery = 75;
     }
     return def(weight, title);
   },

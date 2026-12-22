@@ -5,7 +5,10 @@ const $t = createTranslator("genshin", messageCatalog.messages);
 import lodash, { Format } from './compat.ts'
 import type { CharacterRule, DamageResult, RuleBuff, RuleContext, RuleDetail } from './rule-types.ts'
 
+import { danicaRule } from "./danica.ts";
+
 export const characterDamageRules: Readonly<Record<string, () => CharacterRule>> = {
+  "达妮卡": danicaRule,
   "安娜丝塔夏": () => {
     const details: RuleDetail[] = [
       {

@@ -84,3 +84,6 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 ## 队伍伤害响应兼容（2026-12-20）
 
 原神「#队伍伤害」调用提瓦特小助手在线服务 https://api.lelaer.com/ys/getTeamResult.php 。2026-12-20 使用合成面板、未携带账号凭据实测，服务对雷国、菈乌玛／奈芙尔／爱诺／纳西妲及含米提亚的阵容均返回了计算结果。本次仅适配 chart_data 中 ename 为空且名称为「绽放反应伤害」的独立伤害项，保留原值并单列，不分摊给角色。其他角色和阵容的支持情况以服务端为准。
+
+
+采用 [yoimiya-kokomi/miao-plugin@9bbf2428bcafddf243183a3017a5cae08ecbc4cc](https://github.com/yoimiya-kokomi/miao-plugin/commit/9bbf2428bcafddf243183a3017a5cae08ecbc4cc) 的达妮卡伤害规则与一命攻击力加成上限修正，将战斗评分中的攻击力和元素精通权重均设为 75。统一计算引擎保留 Lolomi 现有条目，并合入秘星典谕的冰、雷元素触发条件及春潮、炎烈狮牙的武器效果。
