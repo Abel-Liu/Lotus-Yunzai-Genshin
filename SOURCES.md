@@ -87,3 +87,6 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 
 
 采用 [yoimiya-kokomi/miao-plugin@9bbf2428bcafddf243183a3017a5cae08ecbc4cc](https://github.com/yoimiya-kokomi/miao-plugin/commit/9bbf2428bcafddf243183a3017a5cae08ecbc4cc) 的达妮卡伤害规则与一命攻击力加成上限修正，将战斗评分中的攻击力和元素精通权重均设为 75。统一计算引擎保留 Lolomi 现有条目，并合入秘星典谕的冰、雷元素触发条件及春潮、炎烈狮牙的武器效果。
+
+
+本次变更同步自 [Lolomi 固定提交](https://github.com/luleill/lolomi-calc/commit/656093ee71ba3f45030a580858caa0c74dc5a606) ，包含新增班尼特计算规则与倍率表以及更新菲林斯计算。接入时保留 Miao 既有条目并由统一引擎统一处理，未引入其网站投票系统，亦不声称经过真实账号验证或已完成部署。

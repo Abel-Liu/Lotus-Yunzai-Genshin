@@ -64,6 +64,7 @@ export const nativeRules: Readonly<Record<string, () => Promise<unknown>>> = {
   "莫娜": () => import("./rules/莫娜/calc_llm.ts"),
   "莱欧斯利": () => import("./rules/莱欧斯利/calc_llm.ts"),
   "菈乌玛": () => import("./rules/菈乌玛/calc_llm.ts"),
+  "班尼特": () => import("./rules/班尼特/calc_llm.ts"),
   "菲林斯": () => import("./rules/菲林斯/calc_llm.ts"),
   "蓝砚": () => import("./rules/蓝砚/calc_llm.ts"),
   "薇斯纳": () => import("./rules/薇斯纳/calc_llm.ts"),
