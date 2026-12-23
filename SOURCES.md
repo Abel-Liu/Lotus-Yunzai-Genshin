@@ -90,3 +90,6 @@ Lolomi 固定采用点推进至 [`b4a4080105484295c455fbe70356082d3108ca9d`](htt
 
 
 本次变更同步自 [Lolomi 固定提交](https://github.com/luleill/lolomi-calc/commit/656093ee71ba3f45030a580858caa0c74dc5a606) ，包含新增班尼特计算规则与倍率表以及更新菲林斯计算。接入时保留 Miao 既有条目并由统一引擎统一处理，未引入其网站投票系统，亦不声称经过真实账号验证或已完成部署。
+
+
+本次变更同步自 [Lolomi 固定提交](https://github.com/luleill/lolomi-calc/commit/42be584db289a847bac88b00e62333656a0e00a5) 中的妮露与流浪者计算规则及倍率表，并与原有Miao旧条目统一合并保留。由于上游无共同祖先，已逐文件树对比确认原班尼特与菲林斯内容未变且未删除已采用内容。
