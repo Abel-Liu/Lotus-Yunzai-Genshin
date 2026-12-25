@@ -1,0 +1,153 @@
+import { expect, test } from "bun:test";
+import { mkdtemp, stat, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { unzipSync, strFromU8 } from "fflate";
+import { archive, workbook } from "./files.ts";
+import { snapshot } from "./snapshot.ts";
+import { client, direct } from "./client.ts";
+import { handler, origin } from "./main.ts";
+
+const role = { uid: "100000001", gameBiz: "hk4e_cn", region: "cn_gf01", chosen: true, nickname: "=2+2" };
+const row = {
+  base: { id: 10000046, level: 90, actived_constellation_num: 3 },
+  skills: [{ skill_id: 10462, level: 13 }],
+  selected_properties: [{ property_type: 20, final: "72.3%" }],
+  weapon: { name: "护摩之杖", level: 90, affix_level: 1 },
+  relics: [
+    {
+      name: "测试<&",
+      pos: 1,
+      main_property: { property_type: 2, value: 4780 },
+      sub_property_list: [{ property_type: 22, value: "21%" }],
+    },
+  ],
+  cookie: "secret",
+};
+const data = snapshot({ role, avatars: [row], overview: {} });
+test("只保留业务字段、标记推算等级、按文本写入昵称", () => {
+  expect(data.characters[0]!.skills[0]).toMatchObject({ estimatedBonus: 3, estimatedBase: 10 });
+  expect(JSON.stringify(data)).not.toContain("secret");
+  const files = unzipSync(workbook(data));
+  expect(strFromU8(files["xl/worksheets/sheet1.xml"]!)).toContain("<t>=2+2</t>");
+  expect(strFromU8(files["xl/worksheets/sheet2.xml"]!)).toContain("72.3%");
+  expect(() => snapshot({ role, avatars: [], overview: {} })).toThrow();
+  expect(() => snapshot({ role, avatars: [row], overview: { stats: { avatar_number: 2 } } })).toThrow();
+});
+test("拒绝外域和跨站请求", async () => {
+  await expect(direct(new URL("https://example.com"), {})).rejects.toThrow();
+  const handle = handler(tmpdir(), "key");
+  for (const [host, from, key] of [
+    ["example.com", origin, "key"],
+    ["127.0.0.1:2537", "https://example.com", "key"],
+    ["127.0.0.1:2537", origin, "bad"],
+  ] as const) {
+    const r = await handle(
+      new Request(origin + "/login", { method: "POST", headers: { host, origin: from, "x-local-key": key } }),
+    );
+    expect(r.status).toBe(403);
+  }
+});
+test("模拟扫码、恢复、采集、下载和退出", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "lotus-abel-"));
+  try {
+    const local = () =>
+      client(dir, async (url, init) => {
+        const ok = (data: unknown) => Response.json({ retcode: 0, data });
+        switch (url.pathname.split("/").pop()) {
+          case "createQRLogin":
+            return ok({
+              ticket: "fixture-ticket-login",
+              url: "https://user.mihoyo.com/login-platform/mobile.html?tk=fixture-ticket-login",
+            });
+          case "queryQRLoginStatus":
+            return ok({
+              status: "Confirmed",
+              user_info: { aid: "8003", mid: "fixture-mid" },
+              tokens: [{ token_type: 1, token: "v2_fixture-stoken" }],
+            });
+          case "exchange":
+            return ok({
+              aid: "8003",
+              token: { token: "v2_fixture-" + JSON.parse(String(init.body)).dst_token_type },
+            });
+          case "getUserGameRolesByCookie":
+            return ok({ list: [{ game_uid: role.uid, game_biz: role.gameBiz, region: role.region }] });
+          case "getFp":
+            return ok({ code: 200, device_fp: "123456789abcd" });
+          case "index":
+            return ok({ stats: { avatar_number: 1 } });
+          case "list":
+            return ok({ list: [{ id: row.base.id }] });
+          case "detail":
+            return ok({ list: [row] });
+          default:
+            throw Error("unexpected");
+        }
+      });
+    await local().login(
+      new AbortController().signal,
+      async () => {},
+      () => {},
+    );
+    expect((await stat(join(dir, "credentials/1.yaml"))).mode & 0o777).toBe(0o600);
+    expect((await local().roles())[0]?.uid).toBe(role.uid);
+    const store = archive(dir, role.uid);
+    await store.save(snapshot(await local().read(role.uid)));
+    const path = await store.current();
+    await expect(store.save({ ...data, account: { ...data.account, uid: "100000002" } })).rejects.toThrow();
+    expect(await store.current()).toBe(path);
+    const handle = handler(dir, "key");
+    for (const route of ["status", "json", "xlsx"]) {
+      const r = await handle(
+        new Request(origin + "/" + route, {
+          method: "POST",
+          headers: { host: "127.0.0.1:2537", origin, "x-local-key": "key" },
+        }),
+      );
+      expect(r.status).toBe(200);
+      if (route !== "xlsx") expect(await r.text()).not.toContain("v2_fixture");
+    }
+    await local().logout();
+    expect(await local().roles()).toEqual([]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}, 15000);
+
+test("武器补充资料和接口值分开保存，缺失属性不填零", () => {
+  const a = data.characters[0]!;
+  expect(a.weapon?.reference?.attack).toBe(608.07);
+  expect(a.weapon?.main.final).toBeNull();
+  expect(a.artifacts[0]?.subs[0]?.final).toBe("21%");
+  const missing = snapshot({ role, overview: {}, avatars: [{ base: { id: 10000005, level: 1 } }] }).characters[0]!;
+  expect(missing.weapon).toBeNull();
+  expect(missing.cons).toBeNull();
+  expect(missing.properties).toEqual([]);
+});
+test("取消扫码时不创建凭据", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "lotus-abel-cancel-"));
+  try {
+    const controller = new AbortController();
+    const api = client(dir, async () =>
+      Response.json({
+        retcode: 0,
+        data: {
+          ticket: "fixture-ticket-login",
+          url: "https://user.mihoyo.com/login-platform/mobile.html?tk=fixture-ticket-login",
+        },
+      }),
+    );
+    await expect(
+      api.login(
+        controller.signal,
+        async () => controller.abort(),
+        () => {},
+      ),
+    ).rejects.toThrow();
+    expect(controller.signal.aborted).toBe(true);
+    expect(await api.roles()).toEqual([]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
