@@ -1,125 +1,14 @@
 <!doctype html>
 <html lang="zh-CN">
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>原神 · 本地档案</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #f3f5f1;
-      color: #203833;
-      font:
-        16px/1.65 system-ui,
-        sans-serif;
-    }
-    main {
-      max-width: 820px;
-      margin: auto;
-      padding: 8vh 22px;
-    }
-    header,
-    footer,
-    .actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    header {
-      font-weight: 650;
-      letter-spacing: 1px;
-    }
-    small,
-    footer {
-      font-size: 13px;
-      color: #61756e;
-    }
-    h1 {
-      font-size: clamp(30px, 6vw, 46px);
-      margin: 40px 0 20px;
-      font-family: serif;
-    }
-    section {
-      padding: clamp(18px, 5vw, 38px);
-      background: white;
-      border-radius: 18px;
-      box-shadow: 0 10px 32px #2141390b;
-    }
-    button,
-    select {
-      font: inherit;
-      border: 1px solid #cedbd6;
-      color: #245349;
-      border-radius: 9px;
-      padding: 10px 18px;
-      background: white;
-      max-width: 100%;
-    }
-    button {
-      cursor: pointer;
-    }
-    button:hover:enabled {
-      border-color: #1e6356;
-    }
-    button:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-    .primary {
-      background: #155747;
-      color: white;
-      border-color: #155747;
-    }
-    #info {
-      font-size: 21px;
-      font-weight: 600;
-    }
-    #hint {
-      color: #537068;
-      min-height: 26px;
-    }
-    #qr {
-      max-width: 100%;
-      display: block;
-      margin: auto;
-    }
-    #qr[hidden],
-    [hidden] {
-      display: none;
-    }
-    footer {
-      padding: 24px 0;
-    }
-    hr {
-      border: 0;
-      border-top: 1px solid #e6ede9;
-      margin: 26px 0;
-    }
-  </style>
-  <main>
-    <header>Lotus-Yunzai <small>●　仅本机访问</small></header>
-    <h1>原神角色档案</h1>
-    <section>
-      <select id="role" aria-label="原神账号" hidden></select>
-      <p id="info">正在连接本机服务</p>
-      <img id="qr" hidden alt="米游社登录二维码" />
-      <p id="hint" role="status"></p>
-      <div class="actions">
-        <button id="login" class="primary">米游社扫码登录</button><button id="cancel" hidden>取消扫码</button
-        ><button id="logout" hidden>退出登录</button>
-      </div>
-      <div id="tools" hidden>
-        <hr />
-        <div class="actions">
-          <button id="sync" class="primary">更新全部角色</button><button id="xlsx">下载 Excel</button
-          ><button id="json">下载 JSON</button>
-        </div>
-      </div>
-    </section>
-    <footer>凭据和历史快照保存在此电脑上。退出登录后保留历史快照。<span>Lotus-Yunzai · 原神</span></footer>
-  </main>
-  <script src="/app.js"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>提瓦特档案 · Lotus-Yunzai</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/img/element/anemo" />
+  </head>
+  <body>
+    <div id="app"><p class="loading">正在读取本地档案…</p></div>
+    <script type="module" src="/app.js"></script>
+  </body>
 </html>

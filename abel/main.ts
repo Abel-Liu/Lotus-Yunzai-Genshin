@@ -1,3 +1,4 @@
+import { webFile, library, localSnapshot } from "./web.ts";
 import QRCode from "qrcode";
 import { join } from "node:path";
 import { copyFile } from "node:fs/promises";
@@ -78,19 +79,32 @@ export function handler(dir: string, token: string, app = service(dir)) {
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",
     "Content-Security-Policy":
-      "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   };
   return async (req: Request) => {
     const url = new URL(req.url),
       route = url.pathname;
     if (req.headers.get("host") !== new URL(origin).host) return new Response(null, { status: 403 });
-    if (req.method === "GET" && ["/", "/app.js"].includes(route))
-      return new Response(Bun.file(join(import.meta.dir, route === "/" ? "index.html" : "app.js")), { headers });
+    if (req.method === "GET") {
+      const response = await webFile(route);
+      if (!response) return new Response(null, { status: 404 });
+      for (const [k, v] of Object.entries(headers)) response.headers.set(k, v);
+      if (route.startsWith("/img/") || route === "/font.woff")
+        response.headers.set("Cache-Control", "private, max-age=86400");
+      return response;
+    }
     if (req.method !== "POST" || req.headers.get("origin") !== origin || req.headers.get("x-local-key") !== token)
       return new Response(null, { status: 403 });
     const json = (value: unknown, status = 200) => Response.json(value, { headers, status });
     const uid = url.searchParams.get("uid") ?? "";
     try {
+      if (route === "/library") return json(await library(dir));
+      if ((route === "/json" || route === "/xlsx") && url.searchParams.has("stamp")) {
+        const ext = route === "/json" ? "json" : "xlsx";
+        const file = await localSnapshot(dir, uid, url.searchParams.get("stamp")!, ext);
+        if (!file) return json({ error: "未找到本地快照" }, 404);
+        return new Response(file, { headers });
+      }
       if (route === "/status") return json({ roles: await app.status(), note, busy, image });
       if (route === "/cancel") {
         abort?.abort();

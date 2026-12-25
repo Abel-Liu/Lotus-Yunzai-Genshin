@@ -1,0 +1,322 @@
+<svg class="symbols" aria-hidden="true">
+  <symbol v-for="(path,k) in icons" :id="k" viewBox="0 0 24 24"><path :d="path" /></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg viewBox="0 0 54 54" class="logo">
+        <circle cx="27" cy="27" r="19" />
+        <path d="M27 2 33 21 52 27 33 33 27 52 21 33 2 27 21 21Z" fill="currentColor" />
+        <path d="m27 15 5 12-5 12-5-12Z" fill="#1d2b43" />
+        <path d="m10 10 9 5-4 4ZM44 10l-5 9-4-4ZM10 44l5-9 4 4ZM44 44l-9-5 4-4Z" /></svg
+      >提瓦特档案
+    </div>
+    <nav>
+      <button v-for="(t,i) in tabs" :class="{active:tab===i}" @click="tab=i">
+        <svg><use :href="'#'+t" /></svg>{{t}}
+      </button>
+    </nav>
+    <button class="user" @click="open('账号管理')">
+      <span class="dot"></span>{{role?'账号管理':'本地档案'}} <span>⌄</span>
+    </button>
+  </div>
+</header>
+<main class="wrap">
+  <div v-if="warning||notice||status.busy" class="notice" role="status">
+    {{warning||status.note||notice}}<progress v-if="status.busy==='/sync'" aria-label="正在更新"></progress
+    ><button v-if="status.busy==='/login'" @click="open('登录')">查看二维码</button
+    ><button v-else-if="!status.busy" @click="warning=notice=''">×</button>
+  </div>
+  <section class="hero" :style="{'--art':'url('+portrait(characters[0]||{name:'芙宁娜'},'card')+')'}">
+    <img
+      class="splash"
+      :src="portrait(characters[0]||{name:'芙宁娜'},'splash')"
+      @error="$event.target.hidden=true"
+      alt=""
+    />
+    <div class="summary">
+      <div class="eyebrow">✦　冒险档案　<span>━━━━</span></div>
+      <div class="name">
+        <h1>{{account.nickname||"旅行者"}}</h1>
+        <span v-if="uid">冒险等阶 {{account.level||'—'}}</span>
+      </div>
+      <div class="sub">
+        {{uid?'UID '+uid+' · '+(account.region==='cn_gf01'?'天空岛':account.region==='cn_qd01'?'世界树':account.region||'国服'):'登录米游社以采集首份档案'}}
+      </div>
+      <div class="stats" v-if="data">
+        <div
+          v-for="(v,k) in {'角色':characters.length,'武器':lists[1].length,'圣遗物':lists[2].length,'成就':account.achievements,'活跃天数':account.activeDays}"
+        >
+          <b>{{v??'—'}}</b><small>{{k}}</small>
+        </div>
+      </div>
+      <button v-else-if="!stamp" class="gold" :disabled="busy||!!status.busy" @click="act(role?'sync':'login')">
+        {{role?'更新全部角色':'米游社扫码登录'}}
+      </button>
+    </div>
+  </section>
+  <div class="tools">
+    <label class="time"
+      ><svg><use href="#时间" /></svg
+      ><select
+        v-if="stamp"
+        :disabled="!!status.busy"
+        aria-label="选择快照"
+        :value="stamp"
+        @change="load($event.target.value)"
+      >
+        <option v-for="(s,i) of historyList" :value="s">{{i?'历史快照':'最新快照'}}　{{date(s)}}</option></select
+      ><span v-else>暂无本地快照</span></label
+    >
+    <div class="actions">
+      <button v-if="role" class="line" :disabled="busy||!!status.busy" @click="act('sync')">
+        <svg><use href="#更新" /></svg>{{status.busy==='/sync'?'更新中…':'更新数据'}}</button
+      ><button class="gold" :disabled="!data" @click="open('导出快照')">
+        <svg><use href="#导出" /></svg>导出数据
+      </button>
+    </div>
+  </div>
+  <template v-if="data">
+    <div class="heading">
+      <h2>
+        <span>✦</span> {{tabs[tab]}}{{['图鉴','库','库'][tab]}}
+        <small>{{results.length}} / {{lists[tab].length}}</small>
+      </h2>
+      <label class="search"
+        ><svg><use href="#搜索" /></svg
+        ><input
+          type="search"
+          v-model="query"
+          :placeholder="['搜索角色名称','搜索武器或角色','搜索圣遗物、角色或词条'][tab]"
+      /></label>
+    </div>
+    <div class="filters">
+      <div v-if="tab===0" class="elements">
+        <button :class="{selected:!element}" @click="element=''">全部</button>
+        <button
+          v-for="(v,k) in elements"
+          :title="v+'元素'"
+          :aria-label="v+'元素'"
+          :class="{selected:element===k}"
+          @click="element=element===k?'':k"
+        >
+          <img :src="asset('element',k.toLowerCase())" alt="" />
+        </button>
+      </div>
+      <select v-else v-model="kind" aria-label="类型或部位">
+        <option value="">{{tab===1?'全部类型':'全部部位'}}</option>
+        <option v-for="v in choices">{{v}}</option>
+      </select>
+      <select v-if="tab===2" v-model="set" aria-label="套装">
+        <option value="">全部套装</option>
+        <option v-for="v in sets">{{v}}</option>
+      </select>
+      <template v-if="tab===2">
+        <select v-model="mainStat" aria-label="主词条">
+          <option value="">全部主词条</option>
+          <option v-for="v in mainStats" :value="v">主 · {{v}}</option>
+        </select>
+        <select v-model="subStat" aria-label="副词条">
+          <option value="">全部副词条</option>
+          <option v-for="v in subStats" :value="v">副 · {{v}}</option>
+        </select>
+      </template>
+      <button
+        class="reset"
+        v-if="mainStat||subStat||query||element||kind||set||star||sort!=='等级从高到低'"
+        @click="reset"
+      >
+        重置
+      </button>
+      <div class="spacer"></div>
+      <select v-model="star" aria-label="星级">
+        <option value="">全部星级</option>
+        <option v-for="n in (tab===0?[5,4]:[5,4,3,2,1])" :value="n">{{n}} 星</option>
+      </select>
+      <select v-model="sort" aria-label="排序">
+        <option
+          v-for="n in ['等级从高到低','等级从低到高','星级优先',...(tab===0?['命座优先','暴击率优先','暴击伤害优先']:tab===1?['精炼优先']:[])]"
+        >
+          {{n}}
+        </option>
+      </select>
+    </div>
+    <div v-if="!results.length" class="empty">
+      没有符合条件的{{tabs[tab]}} <button class="line" @click="reset">重置筛选</button>
+    </div>
+    <div class="grid" :class="{gear:tab}">
+      <button
+        v-for="x in results"
+        :key="tab+'-'+x.a.id+'-'+x.item.slot"
+        class="tile"
+        :style="{'--accent':colors[x.a.element]}"
+        @click="inspect(x)"
+      >
+        <div class="visual" :class="'r'+x.item.star">
+          <img class="art" :src="pic(x)" loading="lazy" :alt="x.item.name" />
+          <img
+            v-if="!tab"
+            class="element"
+            :src="asset('element',x.a.element.toLowerCase())"
+            :alt="elements[x.a.element]"
+          />
+          <span class="badge"
+            >{{tab===0?(x.a.cons??'–')+' 命':tab===1?'精 '+(x.item.refine||'–'):slots[x.item.slot]}}</span
+          >
+          <div class="stars">{{'★'.repeat(x.item.star||0)}}</div>
+        </div>
+        <div class="caption">
+          <strong>{{x.item.name}}</strong><span>{{tab===2?'+':'Lv. '}}{{x.item.level}}</span>
+        </div>
+        <div class="minor" v-if="!tab">天赋　{{talent(x.a)}}</div>
+        <div v-else class="minor">
+          <img :src="portrait(x.a)" alt="" />{{x.a.name}}<span v-if="tab===2"
+            >{{x.item.main.name}} {{x.item.main.final}}</span
+          >
+        </div>
+      </button>
+    </div></template
+  >
+  <footer>✦　Lotus-Yunzai · 原神　✦</footer>
+</main>
+<dialog ref="dialog" :class="{wide:focus}" @click.self="close" @cancel="close">
+  <article>
+    <button class="close" aria-label="关闭" @click="close">
+      <svg><use href="#关闭" /></svg>
+    </button>
+    <template v-if="focus">
+      <div class="profile" :style="{'--accent':colors[focus.element]}">
+        <img :src="portrait(focus)" alt="" />
+        <div>
+          <small>{{elements[focus.element]}}元素　·　{{focus.star}} 星</small>
+          <h2>{{focus.name}}</h2>
+          Lv. {{focus.level}}　{{focus.cons??'—'}} 命　好感 {{focus.friendship??'—'}}
+        </div>
+      </div>
+      <nav class="sections">
+        <button
+          v-for="(label,i) in ['属性','天赋与命座','武器','圣遗物']"
+          :class="{active:section===i}"
+          @click="section=i"
+        >
+          {{label}}
+        </button>
+      </nav>
+      <div class="details">
+        <template v-if="section===0"
+          ><template v-for="(label,g) in groups"
+            ><h3>{{label}}</h3>
+            <div class="pairs">
+              <div v-for="p in focus.properties.filter(p=>p.group===g)">
+                <span>{{p.name}} <small v-if="p.plus">{{p.base}} + {{p.plus}}</small></span
+                ><b>{{p.final??'—'}}</b>
+              </div>
+            </div></template
+          ></template
+        >
+        <template v-if="section===1">
+          <h3>天赋等级</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>技能</th>
+                <th>基础（推算）</th>
+                <th>命座</th>
+                <th>被动</th>
+                <th>显示</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="s in focus.skills.filter(s=>s.type===1)">
+                <td>{{s.name}}<small>{{s.category}} {{s.activated?.join('、')}}</small></td>
+                <td>{{s.estimatedBase??'—'}}</td>
+                <td>{{s.estimatedBonus?'+'+s.estimatedBonus:'—'}}</td>
+                <td>{{s.passiveBonus?'+'+s.passiveBonus:'—'}}</td>
+                <td>{{s.displayed}}</td>
+              </tr>
+            </tbody>
+          </table>
+          <h3>命之座</h3>
+          <div class="pairs">
+            <div v-for="(c,i) in focus.constellations">
+              <span>{{i+1}} · {{c.name}}</span><b>{{c.active?'已激活':'未激活'}}</b>
+            </div>
+          </div>
+          <h3>其他天赋</h3>
+          <div class="pairs">
+            <div v-for="s in focus.skills.filter(s=>s.type!==1)">{{s.name}}<span>Lv. {{s.displayed}}</span></div>
+          </div>
+        </template>
+        <template v-if="section===2"
+          ><div v-if="!focus.weapon">未装备武器</div>
+          <template v-else v-for="w of [focus.weapon]"
+            ><div class="piece">
+              <img :src="asset('weapon',w.name)" alt="" />
+              <div>
+                <small>{{w.type}}　{{w.star}} 星</small>
+                <h2>{{w.name}}</h2>
+                Lv. {{w.level}}　突破 {{w.promote??'—'}}　精炼 {{w.refine??'—'}}
+              </div>
+            </div>
+            <div class="pairs">
+              <div v-for="p in [w.main,w.sub].filter(p=>p.final)">{{p.name}} <b>{{p.final}}</b></div>
+            </div>
+            <h3>武器特效</h3>
+            <p>{{w.reference?.effect||'暂无特效资料'}}</p>
+            <p class="muted">{{w.effect}}</p></template
+          ></template
+        >
+        <template v-if="section===3"
+          ><p v-if="!focus.artifacts.length">没有已装备的圣遗物</p>
+          <div class="suits"><span v-for="(count,name) in focus.sets">{{name}} × {{count}}</span></div>
+          <div v-for="r in focus.artifacts" class="relic" :class="{'selected-relic':r.slot===selectedSlot}">
+            <div class="piece">
+              <img :src="asset('artifact',r.set,r.slot)" alt="" />
+              <div>
+                <small>{{slots[r.slot]}} · {{r.star}} 星 · {{r.set}}</small>
+                <h3>{{r.name}}　+{{r.level}}</h3>
+                {{r.main.name}}　<b>{{r.main.final}}</b>
+              </div>
+            </div>
+            <div class="pairs">
+              <div v-for="s in r.subs">
+                <span>{{s.name}} <em v-if="s.times" :title="'强化次数 '+s.times">+{{s.times}}</em></span
+                ><b>{{s.final}}</b>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </template>
+    <div v-else class="small">
+      <h2>{{modal}}</h2>
+      <template v-if="modal==='账号管理'">
+        <select v-if="users.length" :value="uid" @change="change($event.target.value)" aria-label="切换账号">
+          <option v-for="id in users" :value="id">
+            {{status.roles.find(r=>r.uid===id)?.nickname||'本地快照'}} · {{id}}
+          </option>
+        </select>
+        <p>凭据仅保存在本机。退出登录后，本机用户仍可查看已保存的快照。</p>
+        <div class="actions">
+          <button class="gold" :disabled="!!status.busy" @click="act('login')">
+            {{status.roles.length?'重新扫码':'扫码登录'}}</button
+          ><button v-if="status.roles.length" class="line" :disabled="!!status.busy" @click="act('logout')">
+            退出登录
+          </button>
+        </div></template
+      >
+      <template v-if="modal==='登录'"
+        ><img v-if="status.image" class="qr" :src="status.image" alt="登录二维码" />
+        <p>{{status.note}}</p>
+        <button class="line" @click="act('cancel')">取消扫码</button></template
+      >
+      <template v-if="modal==='导出快照'"
+        ><p>{{date(stamp)}} · {{characters.length}} 名角色</p>
+        <div class="actions">
+          <button class="gold" @click="act('xlsx')">下载 Excel</button
+          ><button class="line" @click="act('json')">下载 JSON</button>
+        </div></template
+      >
+    </div>
+  </article>
+</dialog>

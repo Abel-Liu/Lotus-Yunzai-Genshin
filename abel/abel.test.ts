@@ -198,3 +198,56 @@ test("未激活的加成不扣等级，替代冲刺独立展示", () => {
   expect(a.skills[0]).toMatchObject({ estimatedBase: 3, estimatedBonus: 0 });
   expect(a.skills[1]).toMatchObject({ category: "替代冲刺", key: null });
 });
+
+test("无凭据也可离线选择并导出本机快照，拒绝越界和未授权读取", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "lotus-abel-web-"));
+  try {
+    const serve = handler(dir, "secret");
+    const post = (path: string, key = "secret") =>
+      serve(
+        new Request(origin + "/" + path, {
+          method: "POST",
+          headers: { host: "127.0.0.1:2537", origin, "x-local-key": key },
+        }),
+      );
+    const old = { ...data, updatedAt: "2025-01-01T01:00:00.000Z" };
+    const files = archive(dir, role.uid);
+    await files.save(old);
+    await files.save(data);
+    const list = await (await post("library")).json();
+    expect(list[0].stamps).toHaveLength(2);
+    const suffix = "?uid=" + role.uid + "&stamp=" + list[0].stamps[1];
+    expect((await (await post("json" + suffix)).json()).updatedAt).toBe(old.updatedAt);
+    expect((await post("xlsx" + suffix)).status).toBe(200);
+    expect((await post("json" + suffix, "")).status).toBe(403);
+    expect((await post("library", "bad")).status).toBe(403);
+    expect((await post("json?uid=" + role.uid + "&stamp=..")).status).toBe(404);
+    expect((await post("json" + suffix.replace(role.uid, "100000009"))).status).toBe(404);
+    expect((await post("status")).status).toBe(200);
+    expect((await (await post("status")).json()).roles).toEqual([]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+test("本地 Vue 模板、脚本、字体和素材可读取，禁止任意文件访问", async () => {
+  const serve = handler(tmpdir(), "test");
+  const get = (path: string) => serve(new Request(origin + path, { headers: { host: "127.0.0.1:2537" } }));
+  for (const path of [
+    "/",
+    "/template.js",
+    "/app.js",
+    "/vue.js",
+    "/style.css",
+    "/font.woff",
+    "/img/character/胡桃/face",
+    "/img/weapon/护摩之杖",
+    "/img/element/cryo",
+  ]) {
+    const res = await get(path);
+    expect(res.status).toBe(200);
+    expect((await res.bytes()).length).toBeGreaterThan(100);
+  }
+  expect((await get("/img/character/..%2F..%2Fcredentials/face")).status).toBe(404);
+  expect((await get("/credentials/1.yaml")).status).toBe(404);
+  expect((await get("/library")).status).toBe(404);
+});

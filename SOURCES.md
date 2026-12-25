@@ -2,6 +2,11 @@
 
 本文件用于记录 `genshin` 子仓各子模块的来源入口与许可文件。历史采用点仅代表对应范围的基线，不代表已同步上游全部后续提交。
 
+## abel 本地工具（已采用）
+
+- 管理页使用 [Vue 3.5.41](https://github.com/vuejs/core/tree/v3.5.41)，遵循 [MIT 许可](https://github.com/vuejs/core/blob/v3.5.41/LICENSE)，依赖版本由 `abel/package-lock.json` 锁定。
+- 角色、武器、圣遗物图片、元素图标和标题字体分别读取主仓已有的 `resources/builtin/games/miao/meta-gs`、`resources/builtin/games/genshin/img/element` 和 `resources/builtin/games/miao/common/font/HYWH-65W.woff`。来源基线为 Abel-Liu/Lotus-Yunzai 的 [cb61626b](https://github.com/Abel-Liu/Lotus-Yunzai/blob/cb61626b2dab103bc7d3f63fdf549c8085739dc6/resources/builtin/games/SOURCES.json)，逐文件来源见该清单，游戏素材版权归原权利方。
+
 ## 子模块来源与许可
 
 - **面板与伤害计算**：见 [panel/README.md](panel/README.md)，各引擎与数据许可分别位于 [panel/miao/LICENSE](panel/miao/LICENSE)、[panel/original/LICENSE](panel/original/LICENSE)、[panel/stygian-rank-assets/LICENSE](panel/stygian-rank-assets/LICENSE)、[panel/lolomi/SOURCES](panel/lolomi/SOURCES)、[panel/lolomi/LICENSE](panel/lolomi/LICENSE)、[panel/lolomi/data/LICENSE](panel/lolomi/data/LICENSE) 与 [panel/lolomi/engine/LICENSE](panel/lolomi/engine/LICENSE)。

@@ -2,6 +2,8 @@
 
 本仓库为 [Lotus-Yunzai](https://github.com/MOPELotus/Lotus-Yunzai) 的原生原神业务子仓，基于 Bun 与 TypeScript 编写，由主仓通过固定子模块加载，不支持独立启动。
 
+个人分支的 `abel/` 工具可在主仓内独立于机器人运行，提供本机 Vue 管理页和命令行，支持查看与导出原神角色及装备快照。参见[使用指南](https://github.com/Abel-Liu/Lotus-Yunzai/blob/abel/docs/abel-development.md)和[来源说明](SOURCES.md)。
+
 ## 主要功能
 
 - 原神账号战绩查询与信息展示
