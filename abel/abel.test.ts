@@ -151,3 +151,50 @@ test("取消扫码时不创建凭据", async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+test("中文属性、字符串武器编号及冰旅行者命座", () => {
+  const a = snapshot({
+    role,
+    overview: {},
+    avatars: [
+      {
+        base: { id: 10000007, level: 90, actived_constellation_num: 6 },
+        weapon: { id: 11425, name: "海渊终曲", level: 90, affix_level: 1, main_property: { property_type: 4 } },
+        base_properties: [
+          { property_type: 999999, final: "240" },
+          { property_type: 51, final: "0%" },
+        ],
+        skills: [{ skill_id: 10127, name: "冰雾剑", level: 8, skill_type: 1 }],
+        constellations: [
+          {
+            pos: 5,
+            name: "测试",
+            effect: "元素战技{LINK#S10127}冰雾剑{/LINK}的技能等级提高3级。",
+            is_actived: true,
+          },
+        ],
+      },
+    ],
+  }).characters[0]!;
+  expect(a.weapon?.reference?.id).toBe(11425);
+  expect(a.weapon?.main.name).toBe("基础攻击力");
+  expect(a.properties.map((p) => p.name)).toEqual(["体力上限", "雷元素抗性"]);
+  expect(a.skills[0]).toMatchObject({ key: "e", estimatedBase: 5, estimatedBonus: 3 });
+});
+test("未激活的加成不扣等级，替代冲刺独立展示", () => {
+  const a = snapshot({
+    role,
+    overview: {},
+    avatars: [
+      {
+        base: { id: 10000041, level: 80, actived_constellation_num: 3 },
+        skills: [
+          { skill_id: 10412, name: "水中幻愿", level: 3, skill_type: 1 },
+          { skill_id: 10413, name: "虚实流动", skill_type: 1, level: 1 },
+        ],
+        constellations: [{ pos: 5, effect: "水中幻愿的技能等级提高3级。", is_actived: false }],
+      },
+    ],
+  }).characters[0]!;
+  expect(a.skills[0]).toMatchObject({ estimatedBase: 3, estimatedBonus: 0 });
+  expect(a.skills[1]).toMatchObject({ category: "替代冲刺", key: null });
+});

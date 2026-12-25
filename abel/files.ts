@@ -53,7 +53,7 @@ export function workbook(data: Snapshot) {
     const last = String.fromCharCode(64 + rows[0]!.length) + rows.length;
     put(
       "xl/" + path,
-      `<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="20" width="21" customWidth="1"/></cols><sheetData>${body}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`,
+      `<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="22" width="21" customWidth="1"/></cols><sheetData>${body}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`,
     );
   });
   put("xl/workbook.xml", `<workbook xmlns="${main}" xmlns:r="${rel}"><sheets>${names}</sheets></workbook>`);
